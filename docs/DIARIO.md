@@ -31,3 +31,4 @@ Grupo de 13 jóvenes (la mayoría de 14 años). Itinerario de 2 años, 16-17 ses
 - Sesión 3 centrada en el evangelio de Jesucristo, Rey del Universo (Mt 25,31-46). Mensaje de Daniel: no solo ayudar, sino CÓMO se ayuda (con cariño, con amor). Apoyos literales de la base: Mc 1,40-42 (Jesús toca al leproso) y Mc 12,41-44 (la viuda pobre). Dones (el qué) y frutos (el cómo), enlazando con la Sesión 1.
 - Dinámicas elegidas por Daniel: «¿Dónde está Jesús hoy?», «El mismo gesto, dos maneras» y «La mano tendida». Sin el vídeo de Juan Pablo II (por tiempo). Solo el evangelio. 9 preguntas.
 - Vídeo de introducción generado con NotebookLM a partir de sesion3/fuente_video.md (cuaderno «Un Rey que se esconde en los pequeños»).
+- Vídeo de la Sesión 3: «Rey en los más pequeños» (NotebookLM, 6:00, 29 MB), aprobado por Daniel y cifrado en media/sesion3 (4 partes).
