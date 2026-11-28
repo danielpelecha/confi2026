@@ -32,3 +32,9 @@ Grupo de 13 jóvenes (la mayoría de 14 años). Itinerario de 2 años, 16-17 ses
 - Dinámicas elegidas por Daniel: «¿Dónde está Jesús hoy?», «El mismo gesto, dos maneras» y «La mano tendida». Sin el vídeo de Juan Pablo II (por tiempo). Solo el evangelio. 9 preguntas.
 - Vídeo de introducción generado con NotebookLM a partir de sesion3/fuente_video.md (cuaderno «Un Rey que se esconde en los pequeños»).
 - Vídeo de la Sesión 3: «Rey en los más pequeños» (NotebookLM, 6:00, 29 MB), aprobado por Daniel y cifrado en media/sesion3 (4 partes).
+
+## 28-11-2026 · Balance de la Sesión 3 y preparación de la Sesión 4 (Adviento)
+- Sesión 3: 11 jóvenes; 10 llegaron al final (con 9 preguntas, frente a 2 de 12 en la Sesión 2). El «cómo» llegó: 10 de 10 entendieron que los justos ayudaban «de corazón, sin esperar nada a cambio». Viuda pobre 9 de 10. Alerta: 0 de 10 sabían que la paciencia es un fruto y no un don. La pregunta del sufrimiento de las personas buenas suma cinco apariciones.
+- Camino de Adviento (decisión de Daniel): una vela por sesión. S4 Despiertos (Mc 13,33-37) · S5 Preparad el camino (Mc 1,1-8) · S6 Alegría (Jn 1,6-8.19-28) · S7 Sí, el «sí» de María y el Emmanuel como respuesta a la pregunta del sufrimiento (Lc 1,26-38; Mt 1,23). Faltan los evangelios de Juan y Lucas en la base.
+- Nuevo bloque «corona»: corona de Adviento virtual que enciende una vela cada domingo según la fecha y lleva la cuenta atrás hasta Navidad (vela blanca de Cristo el 25). Aparece en la sesión y en el inicio del joven y del catequista, de Adviento a Reyes.
+- En la Sesión 4 se anuncia a los jóvenes que su gran pregunta (el sufrimiento) se trabajará en las próximas sesiones.

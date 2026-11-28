@@ -177,6 +177,44 @@
   function barraFila(texto, valor, total) {
     return el("div", { class: "fila" }, [el("div", { class: "txt" }, [el("span", { text: texto }), el("b", { text: valor + " de " + total })]), el("div", { class: "pista" }, [el("i", { style: "width:" + (total ? Math.round(valor / total * 100) : 0) + "%" })])]);
   }
+  /* ---------- Corona de Adviento: velas que se encienden cada domingo y cuenta atrás a Navidad ---------- */
+  function hoyISO() {
+    var d = new Date(); /* fecha local del dispositivo (España) */
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function diasEntre(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000); }
+  function coronaAdviento(c, compacta) {
+    var hoy = hoyISO(), nav = c.navidad, colores = ["#6b3fa0", "#6b3fa0", "#e08bb0", "#6b3fa0"];
+    var encendidas = c.domingos.map(function (d) { return hoy >= d.fecha; });
+    var esNavidad = hoy >= nav;
+    var W = 320, H = 190, xs = [70, 130, 190, 250];
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Corona de Adviento: ' + encendidas.filter(Boolean).length + ' de 4 velas encendidas">';
+    svg += '<ellipse cx="160" cy="160" rx="140" ry="24" fill="#2f6b3a"/><ellipse cx="160" cy="156" rx="118" ry="14" fill="#3f8a4b"/>';
+    [40, 90, 150, 210, 270].forEach(function (x, i) { svg += '<circle cx="' + x + '" cy="' + (162 + (i % 2) * 6) + '" r="5" fill="#c0392b"/>'; });
+    xs.forEach(function (x, i) {
+      svg += '<rect x="' + (x - 11) + '" y="70" width="22" height="84" rx="4" fill="' + colores[i] + '"/>';
+      svg += '<rect x="' + (x - 1) + '" y="62" width="2" height="9" fill="#333"/>';
+      if (encendidas[i]) svg += '<g class="llama"><ellipse cx="' + x + '" cy="50" rx="7" ry="14" fill="#ffb300"/><ellipse cx="' + x + '" cy="54" rx="3.5" ry="7" fill="#fff3c4"/></g>';
+    });
+    if (esNavidad) svg += '<rect x="148" y="40" width="24" height="114" rx="4" fill="#fffaf0" stroke="#e9b949"/><g class="llama"><ellipse cx="160" cy="22" rx="8" ry="15" fill="#ffb300"/><ellipse cx="160" cy="26" rx="4" ry="8" fill="#fff3c4"/></g>';
+    svg += '</svg>';
+    var caja = el("section", { class: "tarjeta corona" }, [el("span", { class: "etiqueta", text: "🕯 Nuestra corona de Adviento" })]);
+    var dib = el("div", { class: "corona-dibujo" }); dib.innerHTML = svg; caja.appendChild(dib);
+    var faltan = diasEntre(hoy, nav);
+    caja.appendChild(el("p", { class: "cuenta-atras", text: esNavidad ? "✨ ¡Feliz Navidad! Jesús, la luz del mundo, ha nacido." : (faltan === 1 ? "Falta 1 día para Navidad" : "Faltan " + faltan + " días para Navidad") }));
+    if (!compacta) caja.appendChild(el("ol", { class: "velas" }, c.domingos.map(function (d, i) {
+      return el("li", { class: encendidas[i] ? "encendida" : null }, [el("b", { text: (encendidas[i] ? "🔥 " : "🕯 ") + d.palabra }), el("span", { text: " · " + d.nombre + (d.cita ? " · " + d.cita : "") })]);
+    })));
+    return caja;
+  }
+  function coronaDeLasSesiones(material) {
+    var c = null;
+    (material || []).forEach(function (s) { ((s.contenido && s.contenido.bloques) || []).forEach(function (b) { if (b.tipo === "corona") c = b; }); });
+    if (!c) return null;
+    var hoy = hoyISO();
+    if (hoy < c.domingos[0].fecha || diasEntre(c.navidad, hoy) > 12) return null; /* solo de Adviento a Reyes */
+    return c;
+  }
   function bloque(b) {
     var t = b.titulo ? el("h2", { text: b.titulo }) : null;
     switch (b.tipo) {
@@ -187,6 +225,7 @@
       case "barras": return el("section", { class: "tarjeta" }, [el("b", { text: b.titulo })].concat(b.items.map(function (i) { return barraFila(i.texto, i.valor, i.total || b.total); })));
       case "nube": return el("section", null, [t, el("div", { class: "nube" }, b.items.map(function (w) { return el("span", { text: w }); }))]);
       case "lista": return el("section", null, [t, b.texto ? el("p", { class: "fecha", text: b.texto }) : null, el("ul", { class: "puntos" }, b.items.map(function (w) { return el("li", { text: w }); }))]);
+      case "corona": return coronaAdviento(b, false);
       case "dialogo":
         if (b.grupos.length === 1 && !b.titulo) return el("section", { class: "tarjeta dialogo" }, [el("span", { class: "etiqueta", text: "💬 Para dialogar · " + b.grupos[0].momento }), el("ul", { class: "puntos" }, b.grupos[0].preguntas.map(function (p) { return el("li", { text: p }); }))]);
         return el("section", null, [t, b.texto ? el("p", { class: "fecha", text: b.texto }) : null].concat(b.grupos.map(function (g) {
@@ -389,6 +428,7 @@
     app.appendChild(el("p", { text: "Aquí tienes el material de cada sesión y, aparte, lo que hemos compartido como grupo." }));
     var ab = DATOS.material.filter(abierta)[0];
     if (ab) app.appendChild(el("a", { class: "boton verde", href: "#/joven/sesion/" + ab.numero, style: "margin:12px 0", text: "🟢 Sesión " + ab.numero + " en curso: entra para responder" }));
+    var cj = coronaDeLasSesiones(DATOS.material); if (cj) app.appendChild(coronaAdviento(cj, true));
     app.appendChild(el("h2", { text: "📘 Material de catequesis" }));
     DATOS.material.slice().sort(function (a, b) { return a.numero - b.numero; }).forEach(function (s) {
       app.appendChild(el("a", { class: "tarjeta", href: "#/joven/sesion/" + s.numero }, [
@@ -520,6 +560,7 @@
     app.appendChild(el("span", { class: "etiqueta", text: "📋 Departamento del catequista" }));
     app.appendChild(el("h1", { text: "Hola, catequista" }));
     app.appendChild(el("p", { text: "Aquí tienes el guion de cada sesión, las orientaciones para el diálogo, el material que ven los jóvenes y sus respuestas." }));
+    var cc = coronaDeLasSesiones(CAT.material); if (cc) app.appendChild(coronaAdviento(cc, true));
     CAT.grupos.forEach(function (g) {
       app.appendChild(el("section", { class: "tarjeta" }, [
         el("span", { class: "etiqueta", text: "Grupo " + g.nombre }),
