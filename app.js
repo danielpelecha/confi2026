@@ -43,12 +43,33 @@
     barra.innerHTML = "";
     lista.slice().sort(function (a, b) { return a.numero - b.numero; }).forEach(function (s) {
       var activa = String(s.numero) === String(actual);
-      barra.appendChild(el("a", { href: href(s), class: activa ? "activa" : null, "aria-current": activa ? "page" : null }, [el("b", { text: String(s.numero) }), " · " + tituloCorto(s)]));
+      barra.appendChild(el("a", { href: href(s), class: activa ? "activa" : null, "aria-current": activa ? "page" : null, "data-titulo": s.titulo }, [el("b", { text: String(s.numero) }), " · " + tituloCorto(s)]));
     });
     barra.hidden = false;
     var a = barra.querySelector(".activa");
     if (a) barra.scrollLeft = a.offsetLeft - (barra.clientWidth - a.offsetWidth) / 2;
   }
+  /* Móvil del joven: selector «Sesión N ▾» en la cabecera, panel de sesiones y barra que se esconde al bajar */
+  (function(){
+    var cab=document.querySelector('.cabecera'), barra=document.getElementById('barra'), btn=null;
+    function sync(){
+      var cat=document.body.classList.contains('modo-cat'), act=barra.querySelector('a.activa');
+      if(cat||barra.hidden||!act){ if(btn){btn.remove();btn=null;} document.body.classList.remove('con-selector'); return; }
+      if(!btn){ btn=document.createElement('button'); btn.type='button'; btn.className='sel-sesion'; cab.insertBefore(btn, document.getElementById('salir')); btn.addEventListener('click',abrir); }
+      btn.innerHTML=''; var s=document.createElement('span'); s.textContent='Sesión '+act.textContent.replace(/\s+/g,' ').trim(); btn.appendChild(s); btn.appendChild(document.createTextNode(' ▾'));
+      document.body.classList.add('con-selector');
+    }
+    function abrir(){
+      var f=document.createElement('div'); f.className='hoja-fondo';
+      var h=document.createElement('div'); h.className='hoja'; h.innerHTML='<div class="asa"></div><h3>Sesiones</h3>';
+      barra.querySelectorAll('a').forEach(function(a){ var c=a.cloneNode(true); var n=c.querySelector('b'); var t=a.getAttribute('data-titulo')||c.textContent.replace(/^\s*\d+\s*·\s*/,''); c.innerHTML=''; var bb=document.createElement('b'); bb.textContent=n?n.textContent:''; c.appendChild(bb); c.appendChild(document.createTextNode(t)); c.addEventListener('click',function(){f.remove();}); h.appendChild(c); });
+      f.appendChild(h); f.addEventListener('click',function(e){ if(e.target===f) f.remove(); }); document.body.appendChild(f);
+      window.addEventListener('hashchange',function q(){f.remove();window.removeEventListener('hashchange',q);});
+    }
+    new MutationObserver(sync).observe(barra,{childList:true,attributes:true,subtree:true}); sync();
+    var y0=window.scrollY;
+    window.addEventListener('scroll',function(){ if(document.body.classList.contains('modo-cat')){document.body.classList.remove('oculta-arriba');return;} var y=window.scrollY; if(y>y0+8&&y>70) document.body.classList.add('oculta-arriba'); else if(y<y0-8||y<40) document.body.classList.remove('oculta-arriba'); if(Math.abs(y-y0)>8) y0=y; },{passive:true});
+  })();
   function pon(padre, n) { if (n) padre.appendChild(n); }
   /* Botones al final: sesión anterior y siguiente */
   function anteriorSiguiente(lista, actual, href) {

@@ -240,3 +240,28 @@ body.con-pestanas .cabecera{padding-top:max(6px,env(safe-area-inset-top));paddin
 .cabecera .pf-estado,.cabecera .pf-btn{flex:none}
 @media(max-width:900px){body.con-pestanas .marca b{display:none}.cabecera .pf-txt{display:none}}
 @media(max-width:560px){body.con-pestanas .marca{display:none}.cabecera .pestanas-fijas{justify-content:flex-start;gap:4px;padding:0}.cabecera .pestanas-fijas a{padding:3px 7px;font-size:10px}.cabecera .pf-btn{padding:6px 8px;font-size:12px}body.con-pestanas #salir{font-size:13px;padding:4px 2px}}
+
+/* ---------- Móvil del joven: una sola barra fina que se esconde al bajar ---------- */
+@media(max-width:600px){
+body:not(.modo-cat) .barra-sesiones{display:none!important}
+.arriba{transition:transform .25s ease}
+body.oculta-arriba:not(.modo-cat) .arriba{transform:translateY(-100%)}
+body:not(.modo-cat) .cabecera{padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));gap:8px}
+body.con-selector:not(.modo-cat) .marca small{display:none}
+body:not(.modo-cat) .logo{width:30px;height:30px;font-size:16px;border-radius:8px}
+body:not(.modo-cat) .marca b{font-size:15px}
+body.con-selector:not(.modo-cat) .marca b{display:none}
+.sel-sesion{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:99px;background:var(--oro2);color:var(--navy);font:inherit;font-size:14px;font-weight:800;padding:7px 12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-sesion span{overflow:hidden;text-overflow:ellipsis}
+body:not(.modo-cat) #salir{font-size:14px;padding:4px}
+main{padding:10px 8px 40px}
+.tarjeta{padding:14px 12px;border-radius:14px}
+}
+@media(min-width:601px){.sel-sesion{display:none}}
+.hoja-fondo{position:fixed;inset:0;background:rgba(10,15,30,.45);z-index:300;display:flex;align-items:flex-end}
+.hoja{width:100%;max-height:75vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:10px 14px 18px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.hoja .asa{width:44px;height:5px;border-radius:3px;background:#d8cfc2;margin:2px auto 10px}
+.hoja h3{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.hoja a{display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;color:var(--tinta);text-decoration:none;font-size:16px;border:1.5px solid var(--borde);margin:6px 0}
+.hoja a b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--crema);color:var(--navy)}
+.hoja a.activa{border-color:var(--oro2);background:#fff8e6;font-weight:700}.hoja a.activa b{background:var(--oro2)}
