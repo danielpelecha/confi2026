@@ -156,3 +156,53 @@ ul.puntos li{margin:6px 0}
   :root:not([data-theme=light]) .dialogo .etiqueta{color:var(--oro2)}
   :root:not([data-theme=light]) .orientacion,:root:not([data-theme=light]) .aviso-cat{background:#22304a}
 }
+/* ---------- Árbol de dones y frutos ---------- */
+.arbol-mini svg{display:block;width:100%;max-width:420px;margin:8px auto 0;border-radius:12px}
+.arb-hot{cursor:pointer;outline:none}.arb-hot:focus-visible{filter:drop-shadow(0 0 4px #ffd66b)}
+.arb-tip{position:fixed;z-index:200;max-width:250px;background:#14213d;color:#fff;border-radius:12px;padding:8px 11px;font-size:14px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.arb-tip b{color:#ffd66b}.arb-tip i{font-style:normal;color:#9fd18f}.arb-tip.ver{opacity:1}
+body.sin-scroll{overflow:hidden}
+.arbol-pantalla{position:fixed;inset:0;z-index:100;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#f7f3ea;color:#1d2433}
+.arb-cab{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+.arb-cab b{font-size:15px}.arb-cerrar{background:none;border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.arb-franja{flex:none;padding:6px 12px;background:#fff8ec;border-bottom:1px solid var(--borde)}
+.arb-lema{font-size:13.5px;font-weight:800;text-align:center;color:var(--navy)}.arb-lema .d{color:#8a5a36}.arb-lema .f{color:#c8323c}
+.arb-prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--suave);margin-top:3px}
+.arb-barra{flex:1;height:7px;background:#e5ddd1;border-radius:6px;overflow:hidden}.arb-barra i{display:block;height:100%;background:var(--oro2);transition:width .4s}
+.arb-arbol{flex:1;position:relative;min-height:0}
+.arb-caja{position:absolute;inset:0}.arb-caja svg{width:100%;height:100%;display:block}
+.arb-globo{position:absolute;left:10px;right:10px;top:30px;background:#fff;border-radius:14px;padding:9px 12px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none;z-index:2}
+.arb-globo.ver{opacity:1;transform:none}.arb-globo.mal{border-left:5px solid #c8323c}.arb-globo.bien{border-left:5px solid #4f8f45}.arb-globo.info{border-left:5px solid var(--oro2)}
+.arb-zona{flex:none;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--borde);background:#fff}
+.arb-carta{position:relative;height:76px;border-radius:16px;background:#fff4dc;border:3px solid var(--oro2);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 #f0d9a8}
+.arb-carta b{font-size:25px;color:#3a2412;line-height:1.1}.arb-carta small{font-size:12px;color:#8a6a4a}.arb-carta .quedan{position:absolute;right:10px;top:6px;font-size:11px;color:#8a6a4a}
+.arb-btns{display:flex;gap:10px;margin-top:12px}
+.arb-btn{flex:1;border:0;border-radius:14px;min-height:50px;font:inherit;font-weight:800;font-size:16px;color:#fff;cursor:pointer}
+.arb-btn.d{background:#8a5a36}.arb-btn.f{background:#c8323c}.arb-btn:active{transform:translateY(2px)}
+.arb-btn.tachado{background:#d6d0c6;color:#8b847a;text-decoration:line-through;cursor:not-allowed}
+.arb-fin b{font-size:14.5px;color:var(--navy)}.arb-fin small{font-size:12px;color:var(--suave)}.arb-cuenta{font-size:12px;font-weight:800;color:#8a5a36}
+.arb-frutos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
+.arb-frutos button{border:2px solid var(--borde);background:#fff;border-radius:9px;padding:6px 1px;font:inherit;font-size:11.5px;font-weight:700;color:var(--tinta);cursor:pointer;min-height:34px;overflow:hidden;text-overflow:ellipsis}
+.arb-frutos button[aria-pressed=true]{border-color:#c8323c;background:#ffe9ea;color:#7a1f2a}
+.arb-fila{display:flex;gap:6px;margin-top:7px}
+.arb-fila input{flex:1;font-size:16px;padding:8px 10px}
+.arb-enviar{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:0 16px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.arb-enviar:disabled{opacity:.4;cursor:not-allowed}
+/* catequista */
+.arb-cat{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:6px}
+.arb-cat-arbol{position:relative;min-height:380px}.arb-cat-arbol svg{width:100%;height:100%;display:block;max-height:560px}
+.arb-ley{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:4px}
+.arb-ley span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.arb-ley .v::before{background:#4f8f45}.arb-ley .a::before{background:#e8b04b}.arb-ley .r::before{background:#c8323c}
+.arb-panel{display:flex;flex-direction:column;gap:10px}
+.arb-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.arb-kpis div{background:var(--navy);color:#fff;border-radius:12px;padding:8px 10px;text-align:center}.arb-kpis b{display:block;font-size:26px;color:var(--oro2);line-height:1.1}.arb-kpis small{font-size:12px}
+.arb-cajas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.arbol-cat.proyectando .arb-cajas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.arb-c{background:#faf7f0;border:1px solid var(--borde);border-radius:12px;padding:8px 10px}.arb-c h5{margin:0 0 5px;font-size:13px;color:#8a5a36}
+.arb-fl{display:flex;align-items:center;gap:6px;font-size:13px;margin:3px 0}.arb-fl span{width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arb-fl em{width:20px;text-align:right;font-style:normal}
+.arb-fl.mal i{background:#c8323c}.arb-fl.ok i{background:#4f8f45}
+.arb-porq{font-size:13.5px;background:#fff;border-radius:8px;padding:5px 8px;margin:4px 0}
+.arbol-cat.proyectando{position:fixed;inset:0;z-index:150;margin:0;border-radius:0;overflow:auto;padding:18px 22px}
+.arbol-cat.proyectando .arb-cat{height:calc(100vh - 70px)}.arbol-cat.proyectando .arb-cat-arbol svg{max-height:none;height:calc(100vh - 110px)}
+.arbol-cat:fullscreen{background:var(--crema)}
+@media(max-width:760px){.arb-cat{grid-template-columns:1fr}.arb-cat-arbol{min-height:0}.arb-cajas{grid-template-columns:1fr}}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]) .arbol-pantalla{background:#f7f3ea;color:#1d2433}:root:not([data-theme=light]) .arb-c{background:#1c2333;border-color:#2c3550}:root:not([data-theme=light]) .arb-porq{background:#141a28}}

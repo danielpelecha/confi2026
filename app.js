@@ -274,6 +274,216 @@
     return sec;
   }
   /* Material del alumno de una sesión (se usa en los dos departamentos) */
+  /* ---------- 🌳 Árbol de dones y frutos (Sesión 4) ---------- */
+  var ARB_PF = { "Longanimidad": [105, 52], "Mansedumbre": [180, 40], "Benignidad": [255, 52], "Paz": [55, 108], "Gozo": [118, 100], "Caridad": [180, 96], "Bondad": [242, 100], "Fidelidad": [305, 108], "Paciencia": [80, 160], "Modestia": [148, 155], "Continencia": [214, 155], "Castidad": [282, 160] };
+  var ARB_PD = { "Sabiduría": [62, 282], "Entendimiento": [180, 290], "Consejo": [298, 282], "Fortaleza": [112, 336], "Ciencia": [250, 336], "Piedad": [95, 388], "Temor de Dios": [268, 388] };
+  function escH(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function arbSig(b) { var m = {}; b.dones.forEach(function (d) { m[d[0]] = { t: "don", s: d[1] }; }); b.frutos.forEach(function (f) { m[f[0]] = { t: "fruto", s: f[1] }; }); return m; }
+  /* Valor guardado: «Colocadas (n/19): A, B | Fallos: X, Y» */
+  function arbLeer(v) {
+    var o = { puestos: [], fallos: [] };
+    if (!v) return o;
+    var m1 = /Colocadas[^:]*:\s*([^|]*)/.exec(v), m2 = /Fallos:\s*([^|]*)/.exec(v);
+    function lista(t) { return (t || "").split(",").map(function (x) { return x.trim(); }).filter(function (x) { return x && x !== "ninguno"; }); }
+    o.puestos = lista(m1 && m1[1]); o.fallos = lista(m2 && m2[1]);
+    return o;
+  }
+  function arbEscribir(puestos, fallos) { return "Colocadas (" + puestos.length + "/19): " + puestos.join(", ") + " | Fallos: " + (fallos.length ? fallos.join(", ") : "ninguno"); }
+  /* Valor de frutos: «Paz, Paciencia | por qué» */
+  function frutosLeer(v) { var p = String(v || "").split(" | "); return { frutos: (p[0] || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean), porque: p.slice(1).join(" | ").trim() }; }
+  function arbolSVG(b, puestos, color) {
+    var sig = arbSig(b), s = '<svg viewBox="0 0 360 420" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Árbol de los dones y frutos del Espíritu Santo">';
+    s += '<defs><radialGradient id="arbCop" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#86c46f"/><stop offset="1" stop-color="#4f8f45"/></radialGradient><linearGradient id="arbTie" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8774f"/><stop offset="1" stop-color="#6e4a2f"/></linearGradient><filter id="arbSh"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-opacity=".3"/></filter></defs>';
+    s += '<rect width="360" height="236" fill="#eaf4fb"/><circle cx="336" cy="22" r="13" fill="#ffd66b"/>';
+    [[180, 112, 112], [72, 128, 60], [288, 128, 60], [115, 70, 64], [245, 70, 64], [180, 48, 58]].forEach(function (c) { s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="url(#arbCop)"/>'; });
+    s += '<path d="M158,236 C163,212 158,200 146,190 L214,190 C202,200 197,212 202,236Z" fill="#8a5a36"/><text x="180" y="214" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">ESPÍRITU</text><text x="180" y="225" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">SANTO</text>';
+    s += '<rect y="236" width="360" height="184" fill="url(#arbTie)"/><path d="M0,236 Q90,230 180,236 T360,236" stroke="#5c8a3a" stroke-width="5" fill="none"/>';
+    Object.keys(ARB_PD).forEach(function (n, i) { var x = ARB_PD[n][0], y = ARB_PD[n][1]; s += '<path d="M' + (172 + i * 2.5) + ',236 C' + (172 + i * 2.5) + ',' + ((236 + y) / 2) + ' ' + x + ',' + (y - 40) + ' ' + x + ',' + (y - 10) + '" stroke="#d9b38c" stroke-width="4" fill="none" stroke-linecap="round"/>'; });
+    s += '<rect x="6" y="6" width="112" height="19" rx="9.5" fill="#fff"/><text x="13" y="19" font-size="9.5" font-weight="800" fill="#c8323c">🍎 FRUTOS · se ven</text>';
+    s += '<rect x="6" y="396" width="134" height="19" rx="9.5" fill="#fff4dc"/><text x="13" y="409" font-size="9.5" font-weight="800" fill="#6b3f12">🌱 DONES · se reciben</text>';
+    function attrs(n) { var x = color && color.extra ? color.extra(n) : ""; return ' class="arb-hot" tabindex="0" data-n="' + escH(n) + '" data-t="' + (sig[n] ? sig[n].t : "") + '" data-s="' + escH(sig[n] ? sig[n].s : "") + '" data-x="' + escH(x) + '"'; }
+    Object.keys(ARB_PF).forEach(function (n) {
+      var x = ARB_PF[n][0], y = ARB_PF[n][1];
+      if (puestos.indexOf(n) >= 0) {
+        var c = color ? color(n) : "#e2454f", w = n.length * 5.3 + 10, p = color && color.p ? color.p(n) : "";
+        s += '<g' + attrs(n) + ' filter="url(#arbSh)"><circle cx="' + x + '" cy="' + y + '" r="14" fill="' + c + '"/><path d="M' + x + ',' + (y - 14) + ' q3,-7 9,-7" stroke="#3d6b2c" stroke-width="2.2" fill="none"/><circle cx="' + (x - 5) + '" cy="' + (y - 5) + '" r="3.5" fill="#fff" opacity=".45"/><rect x="' + (x - w / 2) + '" y="' + (y + 15) + '" width="' + w + '" height="14" rx="7" fill="#fff"/><text x="' + x + '" y="' + (y + 25.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#7a1f2a">' + escH(n) + '</text>' + (p ? '<text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">' + p + '</text>' : '') + '</g>';
+      } else s += '<circle cx="' + x + '" cy="' + y + '" r="12" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" fill="#fff">?</text>';
+    });
+    Object.keys(ARB_PD).forEach(function (n) {
+      var x = ARB_PD[n][0], y = ARB_PD[n][1], w = n.length * 5.7 + 28;
+      if (puestos.indexOf(n) >= 0) {
+        var c = color ? color(n) : "#e8b04b";
+        s += '<g' + attrs(n) + ' filter="url(#arbSh)"><rect x="' + (x - w / 2) + '" y="' + (y - 11) + '" width="' + w + '" height="22" rx="11" fill="#fff4dc" stroke="' + c + '" stroke-width="2.5"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#6b3f12">✨ ' + escH(n) + '</text></g>';
+      } else s += '<rect x="' + (x - 30) + '" y="' + (y - 11) + '" width="60" height="22" rx="11" fill="none" stroke="#ffe9c9" stroke-width="2" stroke-dasharray="4 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" fill="#ffe9c9">?</text>';
+    });
+    return s + '</svg>';
+  }
+  /* Globo con el significado: con el cursor encima o tocando con el dedo */
+  var arbTip = null;
+  function arbVerTip(g) {
+    if (!arbTip) { arbTip = el("div", { class: "arb-tip", role: "tooltip" }); document.body.appendChild(arbTip); }
+    var t = g.getAttribute("data-t"), x = g.getAttribute("data-x");
+    arbTip.innerHTML = "<b>" + (t === "don" ? "✨ Don" : "🍎 Fruto") + " · " + escH(g.getAttribute("data-n")) + "</b><br>" + escH(g.getAttribute("data-s")) + (x ? "<br><i>" + escH(x) + "</i>" : "");
+    arbTip.classList.add("ver");
+    var r = g.getBoundingClientRect(), w = arbTip.offsetWidth, h = arbTip.offsetHeight;
+    arbTip.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + "px";
+    arbTip.style.top = (r.top - h - 8 < 4 ? r.bottom + 8 : r.top - h - 8) + "px";
+  }
+  function arbOcultarTip() { if (arbTip) arbTip.classList.remove("ver"); }
+  document.addEventListener("pointerover", function (e) { var g = e.target.closest && e.target.closest(".arb-hot"); if (g) arbVerTip(g); });
+  document.addEventListener("pointerout", function (e) { if (e.pointerType === "mouse" && e.target.closest && e.target.closest(".arb-hot")) arbOcultarTip(); });
+  document.addEventListener("click", function (e) { var g = e.target.closest && e.target.closest(".arb-hot"); if (g) arbVerTip(g); else arbOcultarTip(); });
+  document.addEventListener("focusin", function (e) { if (e.target.classList && e.target.classList.contains("arb-hot")) arbVerTip(e.target); });
+  document.addEventListener("scroll", arbOcultarTip, true);
+
+  /* Joven: tarjeta en el material + actividad a pantalla completa */
+  function arbolJoven(b, porId, ctx) {
+    var pA = porId[b.id], pF = porId[b.id_frutos], todos = b.dones.map(function (d) { return d[0]; }).concat(b.frutos.map(function (f) { return f[0]; }));
+    var c = el("section", { class: "tarjeta arbol-tarjeta" }, [el("span", { class: "etiqueta", text: "🌳 Actividad" }), el("b", { style: "display:block", text: b.titulo || "El árbol del Espíritu Santo" })]);
+    var dib = el("div", { class: "arbol-mini" });
+    c.appendChild(dib);
+    if (ctx.modo === "vista" || !pA) {
+      dib.innerHTML = arbolSVG(b, todos);
+      c.appendChild(el("p", { class: "fecha", text: "Los jóvenes lo completan en su móvil. Toca o pasa el cursor por cualquier don o fruto para ver qué significa." }));
+      return c;
+    }
+    var est = arbLeer(leer(claveResp(pA.id)));
+    var fr = pF ? frutosLeer(leer(claveResp(pF.id))) : { frutos: [], porque: "" };
+    dib.innerHTML = arbolSVG(b, est.puestos);
+    var hecho = est.puestos.length >= todos.length;
+    if (hecho) c.appendChild(el("p", { class: "fecha", text: "✓ Árbol completo. Toca cualquier don o fruto para recordar qué significa." + (fr.frutos.length ? " Tus frutos: " + fr.frutos.join(", ") + "." : "") }));
+    if (ctx.abierta) {
+      var bt = el("button", { class: "boton oro", type: "button", style: "margin-top:10px", text: hecho ? (fr.frutos.length ? "🌳 Ver mi árbol y mis frutos" : "🍎 Elegir mis frutos") : est.puestos.length ? "🌳 Continuar el árbol (" + est.puestos.length + "/19)" : "🌳 Empezar el árbol" });
+      bt.addEventListener("click", function () { arbolPantalla(b, pA, pF, ctx); });
+      c.appendChild(bt);
+    } else if (!hecho) c.appendChild(el("p", { class: "fecha", text: "🔒 Se podrá hacer cuando tu catequista inicie la sesión." }));
+    return c;
+  }
+  function arbolPantalla(b, pA, pF, ctx) {
+    var sig = arbSig(b), todos = b.dones.map(function (d) { return d[0]; }).concat(b.frutos.map(function (f) { return f[0]; }));
+    var est = arbLeer(leer(claveResp(pA.id))), puestos = est.puestos.slice(), fallos = est.fallos.slice();
+    var mazo = todos.filter(function (n) { return puestos.indexOf(n) < 0; });
+    for (var i = mazo.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = mazo[i]; mazo[i] = mazo[j]; mazo[j] = t; }
+    var fr = pF ? frutosLeer(leer(claveResp(pF.id))) : { frutos: [], porque: "" }, elegidos = fr.frutos.slice();
+    var globoT = null;
+    var cerrar = el("button", { type: "button", class: "arb-cerrar", "aria-label": "Cerrar", text: "✕ Cerrar" });
+    var cnt = el("span"), barra = el("div", { class: "arb-barra" }, [el("i")]);
+    var caja = el("div", { class: "arb-caja" }), globo = el("div", { class: "arb-globo", "aria-live": "polite" }), zona = el("div", { class: "arb-zona" });
+    var pant = el("div", { class: "arbol-pantalla", role: "dialog", "aria-label": "El árbol del Espíritu Santo" }, [
+      el("div", { class: "arb-cab" }, [el("b", { text: "🌳 El árbol del Espíritu Santo" }), cerrar]),
+      el("div", { class: "arb-franja" }, [el("div", { class: "arb-lema" }, [el("span", { class: "d", text: "🌱 Los dones se reciben" }), " · ", el("span", { class: "f", text: "🍎 los frutos se ven" })]), el("div", { class: "arb-prog" }, [cnt, barra])]),
+      el("div", { class: "arb-arbol" }, [caja, globo]), zona]);
+    document.body.appendChild(pant); document.body.classList.add("sin-scroll");
+    cerrar.addEventListener("click", function () { arbOcultarTip(); pant.remove(); document.body.classList.remove("sin-scroll"); var y = window.scrollY; router(); window.scrollTo(0, y); });
+    function msg(h, clase) { globo.innerHTML = h; globo.className = "arb-globo ver " + clase; clearTimeout(globoT); globoT = setTimeout(function () { globo.classList.remove("ver"); }, 3500); }
+    function guardarArbol() { var v = arbEscribir(puestos, fallos); guardar(claveResp(pA.id), v); enviarRespuesta(ctx.s, pA, v, null); }
+    function pintar() {
+      caja.innerHTML = arbolSVG(b, puestos);
+      cnt.textContent = puestos.length + " / " + todos.length; barra.firstChild.style.width = (puestos.length / todos.length * 100) + "%";
+      zona.innerHTML = "";
+      if (mazo.length) {
+        var n = mazo[0], falloAqui = false;
+        var bD = el("button", { type: "button", class: "arb-btn d", text: "🌱 Raíz (don)" }), bF = el("button", { type: "button", class: "arb-btn f", text: "🍎 Fruto" });
+        zona.appendChild(el("div", { class: "arb-carta" }, [el("span", { class: "quedan", text: "quedan " + mazo.length }), el("b", { text: n }), el("small", { text: "¿Dónde va?" })]));
+        zona.appendChild(el("div", { class: "arb-btns" }, [bD, bF]));
+        function elegir(tipo, boton) {
+          if (sig[n].t === tipo) {
+            puestos.push(n); mazo.shift(); guardarArbol();
+            msg("✅ <b>¡Bien!</b> " + escH(n) + ": " + escH(sig[n].s), "bien");
+            if (!mazo.length) msg("🎉 <b>¡Árbol completo!</b> Toca cualquier raíz o fruto para recordar qué significa.", "bien");
+            pintar();
+          } else {
+            if (!falloAqui && fallos.indexOf(n) < 0) { fallos.push(n); guardarArbol(); }
+            falloAqui = true; boton.disabled = true; boton.classList.add("tachado");
+            msg("🤔 <b>Casi.</b> " + (sig[n].t === "fruto" ? "<b>" + escH(n) + "</b> no se queda escondido dentro: <b>se nota por fuera</b>, en cómo vives y tratas a los demás. Es un fruto." : "<b>" + escH(n) + "</b> no es algo que se vea a simple vista: es un regalo que <b>recibimos por dentro</b>, como las raíces. Es un don.") + " Pulsa la otra opción.", "mal");
+          }
+        }
+        bD.addEventListener("click", function () { elegir("don", bD); });
+        bF.addEventListener("click", function () { elegir("fruto", bF); });
+        return;
+      }
+      if (!pF) return;
+      var est2 = el("span", { class: "estado-guardado" });
+      var grid = el("div", { class: "arb-frutos" }, b.frutos.map(function (f) {
+        var x = el("button", { type: "button", "aria-pressed": elegidos.indexOf(f[0]) >= 0 ? "true" : "false", text: f[0] });
+        x.addEventListener("click", function () {
+          var k = elegidos.indexOf(f[0]);
+          if (k >= 0) elegidos.splice(k, 1);
+          else if (elegidos.length >= 3) { msg("✋ Puedes elegir <b>hasta 3 frutos</b>. Quita uno si quieres cambiarlo.", "info"); return; }
+          else elegidos.push(f[0]);
+          x.setAttribute("aria-pressed", elegidos.indexOf(f[0]) >= 0 ? "true" : "false");
+          env.disabled = !elegidos.length; cuenta.textContent = elegidos.length + "/3";
+        });
+        return x;
+      }));
+      var cuenta = el("span", { class: "arb-cuenta", text: elegidos.length + "/3" });
+      var inp = el("input", { type: "text", maxlength: "300", placeholder: "(Opcional) ¿Por qué? ¿Con quién?", "aria-label": "Por qué (opcional)" }); inp.value = fr.porque;
+      var env = el("button", { type: "button", class: "arb-enviar", text: fr.frutos.length ? "Guardar" : "Enviar" }); env.disabled = !elegidos.length;
+      env.addEventListener("click", function () {
+        var v = elegidos.join(", ") + (inp.value.trim() ? " | " + inp.value.trim() : "");
+        guardar(claveResp(pF.id), v); env.disabled = true;
+        enviarRespuesta(ctx.s, pF, v, est2).then(function (ok) { env.disabled = false; env.textContent = "Guardar"; if (ok) msg("🙌 <b>¡Guardado!</b> Que esta semana se noten en ti: " + escH(elegidos.join(", ")) + ".", "bien"); });
+      });
+      zona.appendChild(el("div", { class: "arb-fin" }, [el("b", { text: "🍎 ¿Qué frutos quieres que se noten más en ti esta semana? " }), el("small", { text: "Elige de 1 a 3 · " }), cuenta, grid, el("div", { class: "arb-fila" }, [inp, env]), est2]));
+    }
+    pintar();
+  }
+
+  /* Catequista: el árbol del grupo en directo */
+  function arbolDirecto(b, porId, s) {
+    var sec = el("section", { class: "tarjeta arbol-cat" });
+    sec._pintar = function (s2) {
+      var pA = porId[b.id], pF = porId[b.id_frutos], sig = arbSig(b), todos = b.dones.map(function (d) { return d[0]; }).concat(b.frutos.map(function (f) { return f[0]; }));
+      var rA = pA ? respuestasDe(s2, pA.id) : [], rF = pF ? respuestasDe(s2, pF.id) : [];
+      var bien = {}, int = {}, fal = {}, term = 0, sumB = 0, sumI = 0;
+      rA.forEach(function (r) {
+        var e = arbLeer(r.valor); if (e.puestos.length >= todos.length) term++;
+        todos.forEach(function (n) {
+          var p = e.puestos.indexOf(n) >= 0, f = e.fallos.indexOf(n) >= 0;
+          if (p || f) { int[n] = (int[n] || 0) + 1; sumI++; }
+          if (p && !f) { bien[n] = (bien[n] || 0) + 1; sumB++; }
+          if (f) fal[n] = (fal[n] || 0) + 1;
+        });
+      });
+      function pct(n) { return int[n] ? Math.round((bien[n] || 0) / int[n] * 100) : null; }
+      var col = function (n) { var p = pct(n); return p == null ? "#b9b2a6" : p >= 85 ? "#4f8f45" : p >= 65 ? "#e8b04b" : "#c8323c"; };
+      col.p = function (n) { var p = pct(n); return p == null ? "" : p + "%"; };
+      col.extra = function (n) { var p = pct(n); return p == null ? "Aún no lo ha colocado nadie." : p + "% lo colocó bien a la primera (" + (bien[n] || 0) + " de " + int[n] + ")."; };
+      var cuentaF = {}, porques = [];
+      rF.forEach(function (r) { var x = frutosLeer(r.valor); x.frutos.forEach(function (f) { cuentaF[f] = (cuentaF[f] || 0) + 1; }); if (x.porque && !r.oculta) porques.push(x.frutos.join(", ") + ": " + x.porque); });
+      function filas(obj, clase, max) {
+        var k = Object.keys(obj).sort(function (a, c) { return obj[c] - obj[a]; }).slice(0, max);
+        if (!k.length) return [el("p", { class: "fecha", text: "Todavía nada." })];
+        var m = Math.max.apply(null, k.map(function (x) { return obj[x]; }));
+        return k.map(function (x) { return el("div", { class: "arb-fl " + clase }, [el("span", { text: x }), el("div", { class: "arb-barra" }, [el("i", { style: "width:" + (obj[x] / m * 100) + "%" })]), el("em", { text: String(obj[x]) })]); });
+      }
+      var proy = el("button", { type: "button", class: "boton", text: sec.classList.contains("proyectando") ? "✕ Salir de pantalla completa" : "📽 Proyectar a pantalla completa" });
+      proy.addEventListener("click", function () {
+        var on = !sec.classList.contains("proyectando");
+        sec.classList.toggle("proyectando", on); document.body.classList.toggle("sin-scroll", on);
+        try { if (on && sec.requestFullscreen) sec.requestFullscreen().catch(function () {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+        proy.textContent = on ? "✕ Salir de pantalla completa" : "📽 Proyectar a pantalla completa";
+      });
+      sec.innerHTML = "";
+      var izq = el("div", { class: "arb-cat-arbol" });
+      izq.innerHTML = arbolSVG(b, todos, col);
+      izq.appendChild(el("div", { class: "arb-ley" }, [el("span", { class: "v", text: "casi todos bien" }), el("span", { class: "a", text: "regular" }), el("span", { class: "r", text: "se confunde" })]));
+      sec.appendChild(el("span", { class: "etiqueta", text: "🌳 El árbol del grupo · en directo" }));
+      sec.appendChild(el("div", { class: "arb-cat" }, [izq, el("div", { class: "arb-panel" }, [
+        el("div", { class: "arb-kpis" }, [
+          el("div", null, [el("b", { text: String(rA.length) }), el("small", { text: "lo han empezado" })]),
+          el("div", null, [el("b", { text: String(term) }), el("small", { text: "lo han terminado" })]),
+          el("div", null, [el("b", { text: sumI ? Math.round(sumB / sumI * 100) + "%" : "–" }), el("small", { text: "bien a la primera" })])]),
+        el("div", { class: "arb-cajas" }, [
+          el("div", { class: "arb-c" }, [el("h5", { text: "Lo que más confunden" })].concat(filas(fal, "mal", 5))),
+          el("div", { class: "arb-c" }, [el("h5", { text: "Frutos que quieren que se noten" })].concat(filas(cuentaF, "ok", 6)))]),
+        el("div", { class: "arb-c" }, [el("h5", { text: "Por qué (anónimo)" })].concat(porques.length ? porques.slice(-6).map(function (t) { return el("p", { class: "arb-porq", text: "«" + t + "»" }); }) : [el("p", { class: "fecha", text: "Todavía nada." })])),
+        proy, el("p", { class: "fecha", text: "Se actualiza solo cada 10 segundos. Pasa el cursor por cualquier don o fruto para ver su significado y cuántos lo acertaron." })])]));
+    };
+    sec._pintar(s);
+    return sec;
+  }
+
   function materialAlumno(cont, s, clave, opciones) {
     opciones = opciones || {};
     if (s.contenido && s.contenido.lema) cont.appendChild(el("p", { class: "lema", text: s.contenido.lema }));
@@ -287,6 +497,7 @@
     var porId = {}; s.preguntas.forEach(function (p) { porId[p.id] = p; });
     bloques.forEach(function (b) {
       if (b.tipo === "video") { if (s.video) cont.appendChild(el("section", null, [b.titulo ? el("h2", { text: b.titulo }) : null, bloqueVideo(s.video, clave)])); return; }
+      if (b.tipo === "arbol") { cont.appendChild(ctx.modo === "directo" ? arbolDirecto(b, porId, s) : arbolJoven(b, porId, ctx)); return; }
       if (b.tipo === "pregunta") { if (porId[b.id]) cont.appendChild(ctx.modo === "directo" ? preguntaDirecto(porId[b.id], s) : preguntaEnLinea(porId[b.id], ctx)); return; }
       if (b.tipo === "dialogo" && b.grupos.length === 1 && b.grupos[0].ids) { cont.appendChild(ctx.modo === "directo" ? dialogoDirecto(b.grupos[0], porId, s) : dialogoEnLinea(b.grupos[0], porId, ctx)); return; }
       var n = bloque(b); if (n) cont.appendChild(n);
@@ -497,7 +708,7 @@
     if (vf.length) cont.appendChild(el("section", { class: "tarjeta" }, [el("b", { text: "Aciertos del grupo en el verdadero o falso" })].concat(vf.map(function (p) {
       var rs = porP[p.id]; return barraFila(p.enunciado, rs.filter(function (v) { return v === p.correcta; }).length, rs.length);
     }))));
-    s.preguntas.filter(function (p) { return p.tipo !== "vf" && porP[p.id]; }).forEach(function (p) {
+    s.preguntas.filter(function (p) { return p.tipo !== "vf" && porP[p.id] && p.clase !== "arbol"; }).forEach(function (p) {
       cont.appendChild(el("section", { class: "tarjeta" }, [el("b", { text: (p.clase === "dialogo" ? "💬 " : "") + p.enunciado }), el("ul", { class: "puntos" }, porP[p.id].map(function (v) { return el("li", { text: v }); }))]));
     });
   }
@@ -514,7 +725,8 @@
     if (previas) app.appendChild(el("p", { class: "aviso-cat", text: "Ya enviaste tus respuestas. Tu catequista ha abierto la sesión: puedes cambiar lo que quieras y volver a enviarlas. Se sustituirán las anteriores." }));
     var resp = previas ? Object.assign({}, previas) : {}, cajasVF = {};
     var form = el("form");
-    s.preguntas.forEach(function (p) {
+    var pregs = s.preguntas.filter(function (p) { return !/^arbol/.test(p.clase || ""); });
+    pregs.forEach(function (p) {
       if (p.tipo === "vf") {
         var c = preguntaVF(p, false, function (v) { resp[p.id] = v; }); cajasVF[p.id] = c; form.appendChild(c);
         if (resp[p.id]) { var bt = c.querySelector('[data-v="' + resp[p.id] + '"]'); if (bt) bt.setAttribute("aria-pressed", "true"); }
@@ -530,7 +742,7 @@
     form.appendChild(msg); form.appendChild(boton);
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var faltan = s.preguntas.filter(function (p) { return !p.opcional && !(resp[p.id] && String(resp[p.id]).trim()); });
+      var faltan = pregs.filter(function (p) { return !p.opcional && !(resp[p.id] && String(resp[p.id]).trim()); });
       if (faltan.length) { msg.textContent = "Te falta responder " + faltan.length + (faltan.length === 1 ? " pregunta." : " preguntas."); return; }
       boton.disabled = true; boton.textContent = "Enviando…"; msg.textContent = "";
       rpc("enviar_respuestas", { p_codigo: leer("confi_codigo"), p_sesion: s.id, p_respuestas: resp, p_envio: envioPrevio || null }).then(function (r) {
@@ -674,6 +886,7 @@
       recargarCat().then(function () {
         var s2 = CAT.material.filter(function (x) { return x.numero === s.numero; })[0] || s;
         var porId = {}; s2.preguntas.forEach(function (p) { porId[p.id] = p; });
+        document.querySelectorAll(".arbol-cat").forEach(function (n) { if (n._pintar) n._pintar(s2); });
         document.querySelectorAll(".resp-directo").forEach(function (caja) { var p = porId[caja.getAttribute("data-pid")]; if (p) pintarRespuestas(caja, s2, p); });
         document.querySelectorAll("[data-envios]").forEach(function (n) {
           var g = CAT.grupos.filter(function (x) { return x.nombre === n.getAttribute("data-envios"); })[0];
