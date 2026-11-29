@@ -32,7 +32,7 @@
     return n;
   }
   var barra = document.getElementById("barra");
-  function limpiar() { app.innerHTML = ""; barra.hidden = true; barra.innerHTML = ""; var pf = document.getElementById("pestanas-fijas"); if (pf) { pf.hidden = true; pf.innerHTML = ""; } window.scrollTo(0, 0); }
+  function limpiar() { app.innerHTML = ""; barra.hidden = true; barra.innerHTML = ""; var pf = document.getElementById("pestanas-fijas"); if (pf) { pf.hidden = true; pf.innerHTML = ""; } document.body.classList.remove("con-pestanas"); window.scrollTo(0, 0); }
   /* Título corto: lo que va antes de los dos puntos, o el título entero si es breve */
   function tituloCorto(s) {
     var t = (s.contenido && s.contenido.titulo_corto) || String(s.titulo).split(":")[0].trim();
@@ -832,7 +832,7 @@
   function barraFija(s, pest) {
     var pf = document.getElementById("pestanas-fijas");
     if (!pf) return;
-    pf.innerHTML = ""; pf.hidden = false;
+    pf.innerHTML = ""; pf.hidden = false; document.body.classList.add("con-pestanas");
     PESTANAS.forEach(function (p) {
       var c = PEST_CORTAS[p[0]];
       pf.appendChild(el("a", { href: "#/catequista/sesion/" + s.numero + "/" + p[0], class: p[0] === pest ? "activa" : null, title: p[1] }, [el("span", { class: "ico", text: c[0] }), el("span", { class: "txt", text: c[1] })]));

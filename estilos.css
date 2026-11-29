@@ -227,3 +227,16 @@ body.modo-cat .pestanas-fijas{background:#3a2412}
 .ideas-lista button[aria-pressed=true]{border-color:var(--oro2);background:#fff1c9;font-weight:700}
 .ideas-lista button:disabled{cursor:default;opacity:1}
 .ideas .estado-guardado{display:block;padding:0 12px 10px}
+/* Pestañas integradas en la cabecera (CONFI2026 · pestañas · estado · Salir) */
+.cabecera .pestanas-fijas{flex:1 1 auto;min-width:0;background:none;border:0;padding:0 4px;justify-content:center}
+body.modo-cat .cabecera .pestanas-fijas{background:none}
+.cabecera .pf-estado{margin-left:10px}
+body.con-pestanas .cabecera{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}
+@media(max-width:900px){body.con-pestanas .marca small{display:none}}
+@media(max-width:700px){body.con-pestanas .marca b{display:none}.cabecera .pestanas-fijas{justify-content:flex-start}}
+@media(max-width:560px){body.con-pestanas .cabecera{gap:6px;padding-left:8px;padding-right:8px}body.con-pestanas .logo{width:30px;height:30px;font-size:16px}.cabecera .pf-estado{margin-left:4px}}
+.cabecera .pestanas-fijas{overflow:visible}
+.cabecera .pestanas-fijas a{flex:0 1 auto;min-width:0}
+.cabecera .pf-estado,.cabecera .pf-btn{flex:none}
+@media(max-width:900px){body.con-pestanas .marca b{display:none}.cabecera .pf-txt{display:none}}
+@media(max-width:560px){body.con-pestanas .marca{display:none}.cabecera .pestanas-fijas{justify-content:flex-start;gap:4px;padding:0}.cabecera .pestanas-fijas a{padding:3px 7px;font-size:10px}.cabecera .pf-btn{padding:6px 8px;font-size:12px}body.con-pestanas #salir{font-size:13px;padding:4px 2px}}
