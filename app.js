@@ -32,7 +32,7 @@
     return n;
   }
   var barra = document.getElementById("barra");
-  function limpiar() { app.innerHTML = ""; barra.hidden = true; barra.innerHTML = ""; window.scrollTo(0, 0); }
+  function limpiar() { app.innerHTML = ""; barra.hidden = true; barra.innerHTML = ""; var pf = document.getElementById("pestanas-fijas"); if (pf) { pf.hidden = true; pf.innerHTML = ""; } window.scrollTo(0, 0); }
   /* Título corto: lo que va antes de los dos puntos, o el título entero si es breve */
   function tituloCorto(s) {
     var t = (s.contenido && s.contenido.titulo_corto) || String(s.titulo).split(":")[0].trim();
@@ -498,7 +498,14 @@
     bloques.forEach(function (b) {
       if (b.tipo === "video") { if (s.video) cont.appendChild(el("section", null, [b.titulo ? el("h2", { text: b.titulo }) : null, bloqueVideo(s.video, clave)])); return; }
       if (b.tipo === "arbol") { cont.appendChild(ctx.modo === "directo" ? arbolDirecto(b, porId, s) : arbolJoven(b, porId, ctx)); return; }
-      if (b.tipo === "pregunta") { if (porId[b.id]) cont.appendChild(ctx.modo === "directo" ? preguntaDirecto(porId[b.id], s) : preguntaEnLinea(porId[b.id], ctx)); return; }
+      if (b.tipo === "pregunta") {
+        if (porId[b.id]) {
+          var nodo = ctx.modo === "directo" ? preguntaDirecto(porId[b.id], s) : preguntaEnLinea(porId[b.id], ctx);
+          if (b.ideas && b.ideas.length) { var ide = ideasPregunta(b, nodo, ctx), campo = nodo.querySelector(".campo, .resp-directo"); if (campo) nodo.insertBefore(ide, campo); else nodo.appendChild(ide); }
+          cont.appendChild(nodo);
+        }
+        return;
+      }
       if (b.tipo === "dialogo" && b.grupos.length === 1 && b.grupos[0].ids) { cont.appendChild(ctx.modo === "directo" ? dialogoDirecto(b.grupos[0], porId, s) : dialogoEnLinea(b.grupos[0], porId, ctx)); return; }
       var n = bloque(b); if (n) cont.appendChild(n);
     });
@@ -810,9 +817,7 @@
     app.appendChild(el("span", { class: "etiqueta", text: "📋 Catequista · Sesión " + s.numero }));
     app.appendChild(el("h1", { text: s.titulo }));
     CAT.grupos.forEach(function (g) { app.appendChild(controlSesion(g, s)); });
-    app.appendChild(el("nav", { class: "pestanas" }, PESTANAS.map(function (p) {
-      return el("a", { href: "#/catequista/sesion/" + s.numero + "/" + p[0], class: p[0] === pest ? "activa" : null, text: p[1] });
-    })));
+    barraFija(s, pest);
     var cont = el("div");
     app.appendChild(cont);
     var m = s.catequista || {};
@@ -821,6 +826,55 @@
     else if (pest === "revisar") catRespuestas(cont, s);
     else if (pest === "balance") catBalance(cont, s);
     pon(app, anteriorSiguiente(CAT.material, s.numero, function (x) { return "#/catequista/sesion/" + x.numero + "/" + pest; }));
+  }
+  /* Barra fija y compacta: pestañas + estado de la sesión, siempre visibles al bajar */
+  var PEST_CORTAS = { preparar: ["📖", "Preparar"], directo: ["▶", "Directo"], revisar: ["✅", "Revisar"], balance: ["📊", "Balance"] };
+  function barraFija(s, pest) {
+    var pf = document.getElementById("pestanas-fijas");
+    if (!pf) return;
+    pf.innerHTML = ""; pf.hidden = false;
+    PESTANAS.forEach(function (p) {
+      var c = PEST_CORTAS[p[0]];
+      pf.appendChild(el("a", { href: "#/catequista/sesion/" + s.numero + "/" + p[0], class: p[0] === pest ? "activa" : null, title: p[1] }, [el("span", { class: "ico", text: c[0] }), el("span", { class: "txt", text: c[1] })]));
+    });
+    CAT.grupos.forEach(function (g) {
+      var x = datosGrupoSesion(g, s), e = estadoSesion(g, s, x);
+      var b = el("button", { type: "button", class: "pf-btn " + e.clave, text: e.clave === "curso" ? "🔒 Cerrar" : e.clave === "cerrada" ? "🔓 Reabrir" : "▶ Iniciar" });
+      var seguro = null;
+      b.addEventListener("click", function () {
+        if (e.clave === "curso" && !seguro) {
+          b.textContent = "¿Seguro? Pulsa otra vez"; b.classList.add("aviso");
+          seguro = setTimeout(function () { seguro = null; b.textContent = "🔒 Cerrar"; b.classList.remove("aviso"); }, 4000);
+          return;
+        }
+        clearTimeout(seguro);
+        cambiarSesion(g, e.clave === "curso" ? null : s.numero, b, s, e.clave === "curso" ? pest : "directo");
+      });
+      pf.appendChild(el("div", { class: "pf-estado" }, [el("span", { class: "pf-txt", text: e.texto }), b]));
+    });
+  }
+  /* Ideas para completar una frase (desplegable): se pueden tocar y se copian en la respuesta */
+  function ideasPregunta(b, nodo, ctx) {
+    var puede = ctx.modo !== "directo" && ctx.modo !== "vista" && ctx.abierta;
+    var aviso = el("span", { class: "estado-guardado" });
+    var d = el("details", { class: "ideas" }, [
+      el("summary", { text: "💡 ¿No sabes qué poner? Toca aquí y verás ideas que te pueden ayudar" }),
+      el("p", { class: "ideas-ayuda", text: puede ? "Si una idea coincide con lo que piensas, tócala y se copiará en tu respuesta. Después puedes cambiarla o completarla con tus palabras: lo mejor es que hable de tu vida." : "Ideas para ayudar a completar la frase. Cuando la sesión esté en curso, al tocar una se copia en la respuesta." }),
+      el("p", { class: "ideas-inicio", text: (b.ideas_inicio || "") + "…" })]);
+    var lista = el("div", { class: "ideas-lista" });
+    b.ideas.forEach(function (t) {
+      var x = el("button", { type: "button", "aria-pressed": "false", text: "…" + t });
+      if (!puede) x.disabled = true;
+      x.addEventListener("click", function () {
+        var ta = nodo.querySelector("textarea"); if (!ta) return;
+        ta.value = t; ta.dispatchEvent(new Event("input")); ta.dispatchEvent(new Event("blur"));
+        lista.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o === x ? "true" : "false"); });
+        aviso.textContent = "✓ Copiada en tu respuesta. Puedes cambiarla si quieres.";
+      });
+      lista.appendChild(x);
+    });
+    d.appendChild(lista); d.appendChild(aviso);
+    return d;
   }
   /* ---------- ▶ En directo: el mismo programa que el joven, con orientaciones y respuestas en vivo ---------- */
   var orientacionesAbiertas = {};
@@ -945,7 +999,7 @@
     if (e.clave === "curso") b = el("button", { class: "boton", type: "button", text: "🔒 Cerrar la sesión" });
     else b = el("button", { class: "boton oro", type: "button", text: e.clave === "cerrada" ? "🔓 Reabrir la sesión" : "▶ Iniciar la sesión" });
     b.addEventListener("click", function () {
-      var act = document.querySelector(".pestanas a.activa"), actual = act ? act.getAttribute("href").split("/").pop() : "preparar";
+      var act = document.querySelector("#pestanas-fijas a.activa"), actual = act ? act.getAttribute("href").split("/").pop() : "preparar";
       cambiarSesion(g, e.clave === "curso" ? null : s.numero, b, s, e.clave === "curso" ? actual : "directo");
     });
     caja.appendChild(b);

@@ -206,3 +206,24 @@ body.sin-scroll{overflow:hidden}
 .arbol-cat:fullscreen{background:var(--crema)}
 @media(max-width:760px){.arb-cat{grid-template-columns:1fr}.arb-cat-arbol{min-height:0}.arb-cajas{grid-template-columns:1fr}}
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]) .arbol-pantalla{background:#f7f3ea;color:#1d2433}:root:not([data-theme=light]) .arb-c{background:#1c2333;border-color:#2c3550}:root:not([data-theme=light]) .arb-porq{background:#141a28}}
+/* ---------- Barra fija del catequista ---------- */
+.pestanas-fijas{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--navy2);overflow-x:auto;scrollbar-width:none;border-top:1px solid rgba(255,255,255,.08)}
+.pestanas-fijas[hidden]{display:none}.pestanas-fijas::-webkit-scrollbar{display:none}
+body.modo-cat .pestanas-fijas{background:#3a2412}
+.pestanas-fijas a{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:13.5px;font-weight:600;white-space:nowrap}
+.pestanas-fijas a.activa{background:var(--oro2);color:var(--navy);font-weight:800}
+.pf-estado{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;white-space:nowrap;padding-left:8px}
+.pf-btn{border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;background:var(--oro2);color:var(--navy);white-space:nowrap}
+.pf-btn.curso{background:#fff;color:var(--navy)}.pf-btn.aviso{background:#b3403a;color:#fff}.pf-btn:disabled{opacity:.6}
+@media(max-width:560px){.pestanas-fijas{gap:4px;padding:5px 8px}.pestanas-fijas a{flex-direction:column;gap:0;padding:3px 8px;border-radius:10px;font-size:10.5px;line-height:1.15}.pestanas-fijas a .ico{font-size:14px}.pf-txt{display:none}.pf-btn{padding:6px 9px;font-size:12px}}
+/* ---------- Ideas para completar una frase ---------- */
+.ideas{margin:10px 0 4px;border:2px dashed var(--oro2);border-radius:12px;background:#fff8e6;padding:0}
+.ideas summary{cursor:pointer;padding:10px 12px;font-weight:800;color:#7a5410;font-size:15px;list-style-position:inside}
+.ideas[open] summary{border-bottom:1px solid #f0dfb5}
+.ideas-ayuda{margin:8px 12px 2px;font-size:14px;color:var(--suave)}
+.ideas-inicio{margin:6px 12px 4px;font-weight:800;color:var(--navy);font-style:italic}
+.ideas-lista{display:flex;flex-direction:column;gap:6px;padding:4px 12px 10px}
+.ideas-lista button{text-align:left;border:1.5px solid var(--borde);background:#fff;border-radius:10px;padding:9px 11px;font:inherit;font-size:15px;color:var(--tinta);cursor:pointer}
+.ideas-lista button[aria-pressed=true]{border-color:var(--oro2);background:#fff1c9;font-weight:700}
+.ideas-lista button:disabled{cursor:default;opacity:1}
+.ideas .estado-guardado{display:block;padding:0 12px 10px}
