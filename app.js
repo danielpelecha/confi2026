@@ -103,6 +103,10 @@
   function cabecera(rol) {
     btnSalir.hidden = !rol;
     document.body.classList.toggle("modo-cat", rol === "cat");
+    /* Nombre según la parte de la app: CONFI2026.catequista / CONFI2026.confirmando */
+    var nombre = rol === "cat" ? "CONFI2026.catequista" : rol === "joven" ? "CONFI2026.confirmando" : "CONFI2026";
+    var b = document.querySelector(".marca b"); if (b) b.textContent = nombre;
+    document.title = nombre + " · Parroquia Santiago Apóstol";
   }
 
   /* ---------- entrada: elegir departamento ---------- */
