@@ -265,3 +265,44 @@ main{padding:10px 8px 40px}
 .hoja a{display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;color:var(--tinta);text-decoration:none;font-size:16px;border:1.5px solid var(--borde);margin:6px 0}
 .hoja a b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--crema);color:var(--navy)}
 .hoja a.activa{border-color:var(--oro2);background:#fff8e6;font-weight:700}.hoja a.activa b{background:var(--oro2)}
+/* ---------- Inicio compacto: lo práctico arriba ---------- */
+main:has(.rejilla-sesiones){max-width:1100px}
+.inicio-cab h1{margin:2px 0 10px;font-size:28px}
+.inicio-franja{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
+.franja-corona{flex:1 1 300px;display:flex;align-items:center;gap:12px;background:#fbf8ff;border:1px solid #e4dbf2;border-radius:14px;padding:6px 14px}
+.corona-mini{flex:none;width:96px}.corona-mini svg{display:block;width:100%;height:auto}
+.franja-txt{display:flex;flex-direction:column;line-height:1.3}.franja-txt b{color:#5b2d8a;font-size:17px}.franja-txt span{font-size:14px;color:var(--suave)}
+.franja-grupo{flex:1 1 240px;display:flex;flex-direction:column;justify-content:center;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:10px 14px;line-height:1.35;color:var(--tinta);text-decoration:none}
+.franja-grupo b{font-size:13px;color:var(--oro);text-transform:uppercase;letter-spacing:.04em}.franja-grupo span{font-size:15px}
+.franja-grupo.curso{border-color:#7cc58a;background:#f0faf1}
+.enlace-curso b{color:#2e7d3b;font-size:16px;text-transform:none;letter-spacing:0}
+.inicio-h2{margin:16px 0 8px;font-size:20px}
+.rejilla-sesiones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.tarjeta-sesion{background:#fff;border:1px solid var(--borde);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.tarjeta-sesion.destacada{border:2px solid var(--oro2);box-shadow:0 4px 14px rgba(233,185,73,.25)}
+.ts-principal{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;color:var(--tinta);text-decoration:none;flex:1}
+.ts-num{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--crema);color:var(--navy);font-weight:800;font-size:17px}
+.destacada .ts-num{background:var(--oro2)}
+.ts-txt{display:flex;flex-direction:column;min-width:0}.ts-txt .etiqueta{margin:0}
+.ts-titulo{font-size:17px;line-height:1.25;color:var(--navy);margin:1px 0 2px}
+.ts-estado{font-size:13px;color:var(--suave)}
+.ts-accesos{display:flex;border-top:1px solid var(--borde)}
+.ts-accesos a{flex:1;text-align:center;padding:7px 2px;font-size:12.5px;font-weight:700;color:var(--navy);text-decoration:none;border-left:1px solid var(--borde);white-space:nowrap}
+.ts-accesos a:first-child{border-left:0}.ts-accesos a:hover{background:#fff8e6}
+.boton.pequeno{width:auto;padding:8px 16px;font-size:14px}
+@media(max-width:600px){.inicio-cab h1{font-size:24px;margin-bottom:6px}.franja-corona{padding:4px 10px}.corona-mini{width:78px}.ts-accesos a{font-size:11.5px}}
+/* ---------- Clasificar en dos grupos ---------- */
+.cls-cestas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.cls-cesta{border-radius:14px;padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.cls-cesta.g0{background:#fff6dc;border:2px solid #e9b949}.cls-cesta.g1{background:#eef1f6;border:2px solid #b8c2d6}
+.cls-cab{display:flex;flex-direction:column;line-height:1.25}.cls-cab b{font-size:15px;color:var(--navy)}.cls-cab small{font-size:12px;color:var(--suave)}
+.cls-lista{display:flex;flex-wrap:wrap;gap:5px}
+.cls-chip{background:#fff;border:1.5px solid var(--borde);border-radius:9px;padding:4px 8px;font-size:13px;line-height:1.25}
+.cls-vacio{font-size:12.5px;color:#9a917f;font-style:italic}
+.cls-caja{position:absolute;inset:0;overflow:auto;padding:8px 10px}
+.cls-caja .cls-cestas{height:100%;margin:0}.cls-caja .cls-cesta{min-height:0;overflow:auto}
+.arb-btn.cls-b0{background:#c9951c}.arb-btn.cls-b1{background:#5b6b88}
+.cls-carta-txt{font-size:20px!important;text-align:center;padding:0 10px}
+.arb-cerrar{white-space:nowrap;flex:none}
+.arb-carta:has(.cls-carta-txt){height:auto;min-height:76px;padding:18px 10px 6px}
+.cls-carta-txt{font-size:19px!important;line-height:1.2}

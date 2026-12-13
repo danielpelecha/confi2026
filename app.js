@@ -219,6 +219,14 @@
     });
     if (esNavidad) svg += '<rect x="148" y="40" width="24" height="114" rx="4" fill="#fffaf0" stroke="#e9b949"/><g class="llama"><ellipse cx="160" cy="22" rx="8" ry="15" fill="#ffb300"/><ellipse cx="160" cy="26" rx="4" ry="8" fill="#fff3c4"/></g>';
     svg += '</svg>';
+    var faltan0 = diasEntre(hoy, nav);
+    if (compacta === "franja") {
+      var nEnc = encendidas.filter(Boolean).length, ult = nEnc ? c.domingos[nEnc - 1] : null;
+      var mini = el("div", { class: "corona-mini" }); mini.innerHTML = svg;
+      return el("div", { class: "franja-corona" }, [mini, el("div", { class: "franja-txt" }, [
+        el("b", { text: esNavidad ? "✨ ¡Feliz Navidad!" : (faltan0 === 1 ? "Falta 1 día para Navidad" : "Faltan " + faltan0 + " días para Navidad") }),
+        el("span", { text: esNavidad ? "Jesús, la luz del mundo, ha nacido." : ult ? "🕯 " + nEnc + (nEnc === 1 ? " vela encendida" : " velas encendidas") + " · " + ult.palabra : "Corona de Adviento" })])]);
+    }
     var caja = el("section", { class: "tarjeta corona" }, [el("span", { class: "etiqueta", text: "🕯 Nuestra corona de Adviento" })]);
     var dib = el("div", { class: "corona-dibujo" }); dib.innerHTML = svg; caja.appendChild(dib);
     var faltan = diasEntre(hoy, nav);
@@ -505,6 +513,107 @@
     return sec;
   }
 
+  /* ---------- 🃏 Clasificar tarjetas en dos grupos (p. ej. alegría que dura / alegría que se acaba) ---------- */
+  function clsEscribir(puestos, fallos, total) { return "Colocadas (" + puestos.length + "/" + total + "): " + puestos.join(", ") + " | Fallos: " + (fallos.length ? fallos.join(", ") : "ninguno"); }
+  function clsTodas(b) { return b.grupos[0].tarjetas.concat(b.grupos[1].tarjetas); }
+  function clsGrupo(b, t) { return b.grupos[0].tarjetas.indexOf(t) >= 0 ? 0 : 1; }
+  function clsCestas(b, puestos, color) {
+    return el("div", { class: "cls-cestas" }, b.grupos.map(function (g, i) {
+      var dentro = g.tarjetas.filter(function (t) { return puestos.indexOf(t) >= 0; });
+      return el("div", { class: "cls-cesta g" + i }, [
+        el("div", { class: "cls-cab" }, [el("b", { text: g.icono + " " + g.nombre }), el("small", { text: g.lema || "" })]),
+        el("div", { class: "cls-lista" }, dentro.length ? dentro.map(function (t) {
+          var c = color ? color(t) : null;
+          return el("span", { class: "cls-chip", style: c ? "border-color:" + c + ";box-shadow:inset 4px 0 0 " + c : null, title: color && color.extra ? color.extra(t) : null, text: t + (color && color.p ? " · " + color.p(t) : "") });
+        }) : [el("span", { class: "cls-vacio", text: "Aquí irán las tarjetas…" })])]);
+    }));
+  }
+  function clasificarJoven(b, porId, ctx) {
+    var p = porId[b.id], todas = clsTodas(b);
+    var c = el("section", { class: "tarjeta arbol-tarjeta" }, [el("span", { class: "etiqueta", text: "🃏 Actividad" }), el("b", { style: "display:block", text: b.titulo })]);
+    if (b.texto) c.appendChild(el("p", { class: "fecha", text: b.texto }));
+    if (ctx.modo === "vista" || !p) { c.appendChild(clsCestas(b, todas)); return c; }
+    var est = arbLeer(leer(claveResp(p.id))), hecho = est.puestos.length >= todas.length;
+    c.appendChild(clsCestas(b, est.puestos));
+    if (ctx.abierta) {
+      var bt = el("button", { class: "boton oro", type: "button", style: "margin-top:10px", text: hecho ? "🃏 Ver mis tarjetas" : est.puestos.length ? "🃏 Continuar (" + est.puestos.length + "/" + todas.length + ")" : "🃏 Empezar la actividad" });
+      bt.addEventListener("click", function () { clasificarPantalla(b, p, ctx); });
+      c.appendChild(bt);
+    } else if (!hecho) c.appendChild(el("p", { class: "fecha", text: "🔒 Se podrá hacer cuando tu catequista inicie la sesión." }));
+    return c;
+  }
+  function clasificarPantalla(b, p, ctx) {
+    var todas = clsTodas(b), est = arbLeer(leer(claveResp(p.id))), puestos = est.puestos.slice(), fallos = est.fallos.slice();
+    var mazo = todas.filter(function (n) { return puestos.indexOf(n) < 0; });
+    for (var i = mazo.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = mazo[i]; mazo[i] = mazo[j]; mazo[j] = t; }
+    var gt = null, cnt = el("span"), barra = el("div", { class: "arb-barra" }, [el("i")]);
+    var caja = el("div", { class: "cls-caja" }), globo = el("div", { class: "arb-globo", "aria-live": "polite" }), zona = el("div", { class: "arb-zona" });
+    var cerrar = el("button", { type: "button", class: "arb-cerrar", text: "✕ Cerrar" });
+    var pant = el("div", { class: "arbol-pantalla", role: "dialog", "aria-label": b.titulo }, [
+      el("div", { class: "arb-cab" }, [el("b", { text: "🃏 Actividad" }), cerrar]),
+      el("div", { class: "arb-franja" }, [el("div", { class: "arb-lema", text: b.lema || "" }), el("div", { class: "arb-prog" }, [cnt, barra])]),
+      el("div", { class: "arb-arbol" }, [caja, globo]), zona]);
+    document.body.appendChild(pant); document.body.classList.add("sin-scroll");
+    cerrar.addEventListener("click", function () { pant.remove(); document.body.classList.remove("sin-scroll"); var y = window.scrollY; router(); window.scrollTo(0, y); });
+    function msg(h, k) { globo.innerHTML = h; globo.className = "arb-globo ver " + k; clearTimeout(gt); gt = setTimeout(function () { globo.classList.remove("ver"); }, 3800); }
+    function guardarC() { var v = clsEscribir(puestos, fallos, todas.length); guardar(claveResp(p.id), v); enviarRespuesta(ctx.s, p, v, null); }
+    function pintar() {
+      caja.innerHTML = ""; caja.appendChild(clsCestas(b, puestos));
+      cnt.textContent = puestos.length + " / " + todas.length; barra.firstChild.style.width = (puestos.length / todas.length * 100) + "%";
+      zona.innerHTML = "";
+      if (!mazo.length) { zona.appendChild(el("div", { class: "arb-fin" }, [el("b", { text: "🎉 ¡Hecho! " + (b.final || "") })])); return; }
+      var n = mazo[0], falloAqui = false, g = clsGrupo(b, n);
+      var botones = b.grupos.map(function (gr, k) { return el("button", { type: "button", class: "arb-btn cls-b" + k, text: gr.icono + " " + gr.corto }); });
+      zona.appendChild(el("div", { class: "arb-carta" }, [el("span", { class: "quedan", text: "quedan " + mazo.length }), el("b", { class: "cls-carta-txt", text: n }), el("small", { text: "¿Qué tipo de alegría es?" })]));
+      zona.appendChild(el("div", { class: "arb-btns" }, botones));
+      botones.forEach(function (bt, k) {
+        bt.addEventListener("click", function () {
+          if (k === g) {
+            puestos.push(n); mazo.shift(); guardarC();
+            msg("✅ <b>¡Bien!</b> " + escH(b.grupos[g].bien || ""), "bien"); pintar();
+          } else {
+            if (!falloAqui && fallos.indexOf(n) < 0) { fallos.push(n); guardarC(); }
+            falloAqui = true; bt.disabled = true; bt.classList.add("tachado");
+            msg("🤔 <b>Piénsalo otra vez.</b> " + escH(b.grupos[g].pista || "") + " Pulsa la otra opción.", "mal");
+          }
+        });
+      });
+    }
+    pintar();
+  }
+  function clasificarDirecto(b, porId, s) {
+    var sec = el("section", { class: "tarjeta arbol-cat" });
+    sec._pintar = function (s2) {
+      var p = porId[b.id], todas = clsTodas(b), rs = p ? respuestasDe(s2, p.id) : [];
+      var bien = {}, int = {}, fal = {}, term = 0, sB = 0, sI = 0;
+      rs.forEach(function (r) {
+        var e = arbLeer(r.valor); if (e.puestos.length >= todas.length) term++;
+        todas.forEach(function (n) {
+          var pp = e.puestos.indexOf(n) >= 0, f = e.fallos.indexOf(n) >= 0;
+          if (pp || f) { int[n] = (int[n] || 0) + 1; sI++; }
+          if (pp && !f) { bien[n] = (bien[n] || 0) + 1; sB++; }
+          if (f) fal[n] = (fal[n] || 0) + 1;
+        });
+      });
+      function pct(n) { return int[n] ? Math.round((bien[n] || 0) / int[n] * 100) : null; }
+      var col = function (n) { var q = pct(n); return q == null ? "#b9b2a6" : q >= 85 ? "#4f8f45" : q >= 65 ? "#e8b04b" : "#c8323c"; };
+      col.p = function (n) { var q = pct(n); return q == null ? "–" : q + "%"; };
+      col.extra = function (n) { var q = pct(n); return q == null ? "Aún nadie" : q + "% acertó a la primera (" + (bien[n] || 0) + " de " + int[n] + ")"; };
+      var conf = Object.keys(fal).sort(function (a, c) { return fal[c] - fal[a]; }).slice(0, 5);
+      sec.innerHTML = "";
+      sec.appendChild(el("span", { class: "etiqueta", text: "🃏 " + b.titulo + " · en directo" }));
+      sec.appendChild(el("div", { class: "arb-kpis", style: "margin:8px 0" }, [
+        el("div", null, [el("b", { text: String(rs.length) }), el("small", { text: "lo han empezado" })]),
+        el("div", null, [el("b", { text: String(term) }), el("small", { text: "lo han terminado" })]),
+        el("div", null, [el("b", { text: sI ? Math.round(sB / sI * 100) + "%" : "–" }), el("small", { text: "bien a la primera" })])]));
+      sec.appendChild(clsCestas(b, todas, col));
+      sec.appendChild(el("div", { class: "arb-c", style: "margin-top:8px" }, [el("h5", { text: "Lo que más han dudado (para comentarlo)" })].concat(conf.length ? conf.map(function (n) { return el("p", { class: "arb-porq", text: n + " · " + fal[n] + (fal[n] === 1 ? " fallo" : " fallos") }); }) : [el("p", { class: "fecha", text: "Todavía nada." })])));
+      sec.appendChild(el("p", { class: "fecha", text: "Verde: casi todos bien · amarillo: regular · rojo: lo han dudado. Se actualiza solo cada 10 segundos." }));
+    };
+    sec._pintar(s);
+    return sec;
+  }
+
   function materialAlumno(cont, s, clave, opciones) {
     opciones = opciones || {};
     if (s.contenido && s.contenido.lema) cont.appendChild(el("p", { class: "lema", text: s.contenido.lema }));
@@ -518,6 +627,7 @@
     var porId = {}; s.preguntas.forEach(function (p) { porId[p.id] = p; });
     bloques.forEach(function (b) {
       if (b.tipo === "video") { if (s.video) cont.appendChild(el("section", null, [b.titulo ? el("h2", { text: b.titulo }) : null, bloqueVideo(s.video, clave)])); return; }
+      if (b.tipo === "clasificar") { cont.appendChild(ctx.modo === "directo" ? clasificarDirecto(b, porId, s) : clasificarJoven(b, porId, ctx)); return; }
       if (b.tipo === "arbol") { cont.appendChild(ctx.modo === "directo" ? arbolDirecto(b, porId, s) : arbolJoven(b, porId, ctx)); return; }
       if (b.tipo === "pregunta") {
         if (porId[b.id]) {
@@ -662,30 +772,35 @@
   function claveEnviado(s) { return "confi_enviado_" + DATOS.grupo + "_" + s.id; }
   function jovenInicio() {
     cabecera("joven"); limpiar();
-    app.appendChild(el("span", { class: "etiqueta", text: "🎒 Departamento del joven · Grupo " + DATOS.grupo }));
-    app.appendChild(el("h1", { text: "Hola 👋" }));
-    app.appendChild(el("p", { text: "Aquí tienes el material de cada sesión y, aparte, lo que hemos compartido como grupo." }));
+    app.appendChild(el("div", { class: "inicio-cab" }, [el("div", null, [el("span", { class: "etiqueta", text: "🎒 Departamento del joven · Grupo " + DATOS.grupo }), el("h1", { text: "Hola 👋" })])]));
     var ab = DATOS.material.filter(abierta)[0];
-    if (ab) app.appendChild(el("a", { class: "boton verde", href: "#/joven/sesion/" + ab.numero, style: "margin:12px 0", text: "🟢 Sesión " + ab.numero + " en curso: entra para responder" }));
-    var cj = coronaDeLasSesiones(DATOS.material); if (cj) app.appendChild(coronaAdviento(cj, true));
-    app.appendChild(el("h2", { text: "📘 Material de catequesis" }));
+    var franja = el("div", { class: "inicio-franja" });
+    var cj = coronaDeLasSesiones(DATOS.material); if (cj) franja.appendChild(coronaAdviento(cj, "franja"));
+    if (ab) franja.appendChild(el("a", { class: "franja-grupo curso enlace-curso", href: "#/joven/sesion/" + ab.numero }, [el("b", { text: "🟢 Sesión " + ab.numero + " en curso" }), el("span", { text: "Toca para entrar y responder →" })]));
+    if (franja.childNodes.length) app.appendChild(franja);
+    var ult = DATOS.material.reduce(function (m, s) { return s.numero > m ? s.numero : m; }, 0);
+    var dest = ab ? ab.numero : ult;
+    app.appendChild(el("h2", { class: "inicio-h2", text: "📘 Material de catequesis" }));
+    var rej = el("div", { class: "rejilla-sesiones" });
     DATOS.material.slice().sort(function (a, b) { return a.numero - b.numero; }).forEach(function (s) {
-      app.appendChild(el("a", { class: "tarjeta", href: "#/joven/sesion/" + s.numero }, [
-        el("span", { class: "etiqueta", text: "Sesión " + s.numero }), abierta(s) ? el("span", { class: "nueva", text: "Hoy" }) : null,
-        el("h2", { text: s.titulo, style: "margin:2px 0 4px" }),
-        s.contenido && s.contenido.objetivo ? el("div", { class: "fecha", text: s.contenido.objetivo }) : null
-      ]));
+      rej.appendChild(el("div", { class: "tarjeta-sesion" + (s.numero === dest ? " destacada" : "") }, [
+        el("a", { class: "ts-principal", href: "#/joven/sesion/" + s.numero }, [
+          el("span", { class: "ts-num", text: String(s.numero) }),
+          el("div", { class: "ts-txt" }, [
+            el("span", { class: "etiqueta", text: "Sesión " + s.numero + (abierta(s) ? " · HOY" : "") }),
+            el("b", { class: "ts-titulo", text: s.titulo })])])]));
     });
-    app.appendChild(el("h2", { text: "📊 Lo que hemos compartido como grupo" }));
+    app.appendChild(rej);
     var res = DATOS.resultados.slice().sort(function (a, b) { return a.sesion - b.sesion; });
+    app.appendChild(el("h2", { class: "inicio-h2", text: "📊 Lo que hemos compartido como grupo" }));
     if (!res.length) app.appendChild(el("p", { class: "fecha", text: "Tu catequista publicará aquí el resumen de cada sesión." }));
+    var rej2 = el("div", { class: "rejilla-sesiones" });
     res.forEach(function (r) {
-      app.appendChild(el("a", { class: "tarjeta resultado", href: "#/joven/grupo/" + r.sesion }, [
-        el("span", { class: "etiqueta", text: "Sesión " + r.sesion + (r.fecha ? " · " + fechaBonita(r.fecha) : "") }),
-        el("h2", { text: r.titulo, style: "margin:2px 0 4px" }),
-        el("div", { class: "fecha", text: "Resumen del grupo" })
-      ]));
+      rej2.appendChild(el("div", { class: "tarjeta-sesion resultado" }, [el("a", { class: "ts-principal", href: "#/joven/grupo/" + r.sesion }, [
+        el("span", { class: "ts-num", text: "📊" }),
+        el("div", { class: "ts-txt" }, [el("span", { class: "etiqueta", text: "Sesión " + r.sesion + (r.fecha ? " · " + fechaCorta(r.fecha) : "") }), el("b", { class: "ts-titulo", text: r.titulo })])])]));
     });
+    app.appendChild(rej2);
   }
   function jovenSesion(num) {
     var s = DATOS.material.filter(function (x) { return String(x.numero) === String(num); })[0];
@@ -736,7 +851,7 @@
     if (vf.length) cont.appendChild(el("section", { class: "tarjeta" }, [el("b", { text: "Aciertos del grupo en el verdadero o falso" })].concat(vf.map(function (p) {
       var rs = porP[p.id]; return barraFila(p.enunciado, rs.filter(function (v) { return v === p.correcta; }).length, rs.length);
     }))));
-    s.preguntas.filter(function (p) { return p.tipo !== "vf" && porP[p.id] && p.clase !== "arbol"; }).forEach(function (p) {
+    s.preguntas.filter(function (p) { return p.tipo !== "vf" && porP[p.id] && p.clase !== "arbol" && p.clase !== "clasificar"; }).forEach(function (p) {
       cont.appendChild(el("section", { class: "tarjeta" }, [el("b", { text: (p.clase === "dialogo" ? "💬 " : "") + p.enunciado }), el("ul", { class: "puntos" }, porP[p.id].map(function (v) { return el("li", { text: v }); }))]));
     });
   }
@@ -753,7 +868,7 @@
     if (previas) app.appendChild(el("p", { class: "aviso-cat", text: "Ya enviaste tus respuestas. Tu catequista ha abierto la sesión: puedes cambiar lo que quieras y volver a enviarlas. Se sustituirán las anteriores." }));
     var resp = previas ? Object.assign({}, previas) : {}, cajasVF = {};
     var form = el("form");
-    var pregs = s.preguntas.filter(function (p) { return !/^arbol/.test(p.clase || ""); });
+    var pregs = s.preguntas.filter(function (p) { return !/^(arbol|clasificar)/.test(p.clase || ""); });
     pregs.forEach(function (p) {
       if (p.tipo === "vf") {
         var c = preguntaVF(p, false, function (v) { resp[p.id] = v; }); cajasVF[p.id] = c; form.appendChild(c);
@@ -795,34 +910,48 @@
      ===================================================================== */
   function codCat() { return leerS("confi_cat"); }
   function recargarCat() { return cargarCat(codCat()); }
+  function fechaCorta(f) { var d = new Date(String(f).slice(0, 10) + "T12:00:00"); return isNaN(d) ? "" : d.getDate() + " " + ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getMonth()]; }
   function catInicio() {
     cabecera("cat"); limpiar();
-    app.appendChild(el("span", { class: "etiqueta", text: "📋 Departamento del catequista" }));
-    app.appendChild(el("h1", { text: "Hola, catequista" }));
-    app.appendChild(el("p", { text: "Aquí tienes el guion de cada sesión, las orientaciones para el diálogo, el material que ven los jóvenes y sus respuestas." }));
-    var cc = coronaDeLasSesiones(CAT.material); if (cc) app.appendChild(coronaAdviento(cc, true));
+    var cab = el("div", { class: "inicio-cab" }, [el("div", null, [el("span", { class: "etiqueta", text: "📋 Departamento del catequista" }), el("h1", { text: "Hola, catequista" })])]);
+    app.appendChild(cab);
+    var franja = el("div", { class: "inicio-franja" });
+    var cc = coronaDeLasSesiones(CAT.material); if (cc) franja.appendChild(coronaAdviento(cc, "franja"));
     CAT.grupos.forEach(function (g) {
-      app.appendChild(el("section", { class: "tarjeta" }, [
-        el("span", { class: "etiqueta", text: "Grupo " + g.nombre }),
-        el("p", { style: "margin:4px 0 0", text: g.sesion_abierta ? "🟢 Sesión " + g.sesion_abierta + " en curso: los jóvenes pueden responder." : "⚪ Ninguna sesión en curso. Entra en una sesión para iniciarla." })
-      ]));
+      franja.appendChild(el("div", { class: "franja-grupo" + (g.sesion_abierta ? " curso" : "") }, [
+        el("b", { text: "Grupo " + g.nombre }),
+        el("span", { text: g.sesion_abierta ? "🟢 Sesión " + g.sesion_abierta + " en curso" : "⚪ Ninguna sesión en curso" })]));
     });
-    app.appendChild(el("h2", { text: "Sesiones" }));
-    CAT.material.forEach(function (s) {
-      var info = CAT.grupos.map(function (g) {
-        var x = g.sesiones.filter(function (y) { return y.numero === s.numero; })[0] || {};
-        return g.nombre + ": " + estadoSesion(g, s, x).texto + " · " + (x.envios || 0) + " respuestas" + (x.publicado ? " · enviadas a los jóvenes ✓" : "");
+    app.appendChild(franja);
+    /* La sesión destacada: la que está en curso o, si no hay, la última */
+    var abiertas = CAT.grupos.map(function (g) { return Number(g.sesion_abierta); }).filter(Boolean);
+    var ult = CAT.material.reduce(function (m, s) { return s.numero > m ? s.numero : m; }, 0);
+    var dest = abiertas.length ? abiertas[0] : ult;
+    app.appendChild(el("h2", { class: "inicio-h2", text: "Sesiones" }));
+    var rej = el("div", { class: "rejilla-sesiones" });
+    CAT.material.slice().sort(function (a, b) { return a.numero - b.numero; }).forEach(function (s) {
+      var estados = CAT.grupos.map(function (g) {
+        var x = datosGrupoSesion(g, s);
+        return estadoSesion(g, s, x).texto + " · " + (x.envios || 0) + " resp." + (x.publicado ? " · enviadas ✓" : "");
       }).join(" · ");
-      app.appendChild(el("a", { class: "tarjeta", href: "#/catequista/sesion/" + s.numero + "/guion" }, [
-        el("span", { class: "etiqueta", text: "Sesión " + s.numero }),
-        el("h2", { text: s.titulo, style: "margin:2px 0 4px" }),
-        el("div", { class: "fecha", text: info })
-      ]));
+      var esDest = s.numero === dest, enCurso = abiertas.indexOf(s.numero) >= 0;
+      var tarjeta = el("div", { class: "tarjeta-sesion" + (esDest ? " destacada" : "") }, [
+        el("a", { class: "ts-principal", href: "#/catequista/sesion/" + s.numero + "/" + (enCurso ? "directo" : "preparar") }, [
+          el("span", { class: "ts-num", text: String(s.numero) }),
+          el("div", { class: "ts-txt" }, [
+            el("span", { class: "etiqueta", text: "Sesión " + s.numero + (s.fecha ? " · " + fechaCorta(s.fecha) : "") + (esDest ? (enCurso ? " · EN CURSO" : " · ÚLTIMA") : "") }),
+            el("b", { class: "ts-titulo", text: s.titulo }),
+            el("span", { class: "ts-estado", text: estados })])]),
+        el("div", { class: "ts-accesos" }, [["preparar", "📖 Preparar"], ["directo", "▶ Directo"], ["revisar", "✅ Revisar"], ["balance", "📊 Balance"]].map(function (p) {
+          return el("a", { href: "#/catequista/sesion/" + s.numero + "/" + p[0], text: p[1] });
+        }))]);
+      rej.appendChild(tarjeta);
     });
-    var bHist = el("button", { class: "boton", type: "button", style: "margin-top:20px", text: "⬇ Descargar todo el histórico (Excel)" });
+    app.appendChild(rej);
+    var bHist = el("button", { class: "boton suave pequeno", type: "button", style: "margin-top:18px", text: "⬇ Descargar todo el histórico (Excel)" });
     bHist.addEventListener("click", descargarHistorico);
     app.appendChild(bHist);
-    app.appendChild(el("p", { class: "fecha", text: "Todas las sesiones, todos los grupos, todas las respuestas y tus valoraciones en un solo archivo. Guárdalo de vez en cuando como copia de seguridad." }));
+    app.appendChild(el("p", { class: "fecha", text: "Todas las sesiones, grupos, respuestas y valoraciones en un archivo. Guárdalo de vez en cuando como copia de seguridad." }));
   }
   var PESTANAS = [["preparar", "📖 Preparar"], ["directo", "▶ En directo"], ["revisar", "✅ Revisar y enviar"], ["balance", "📊 Balance"]];
   var ANTIGUAS = { guion: "preparar", dialogo: "directo", alumno: "directo", respuestas: "revisar" };
