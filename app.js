@@ -798,7 +798,7 @@
     res.forEach(function (r) {
       rej2.appendChild(el("div", { class: "tarjeta-sesion resultado" }, [el("a", { class: "ts-principal", href: "#/joven/grupo/" + r.sesion }, [
         el("span", { class: "ts-num", text: "📊" }),
-        el("div", { class: "ts-txt" }, [el("span", { class: "etiqueta", text: "Sesión " + r.sesion + (r.fecha ? " · " + fechaCorta(r.fecha) : "") }), el("b", { class: "ts-titulo", text: r.titulo })])])]));
+        el("div", { class: "ts-txt" }, [el("span", { class: "etiqueta", text: "Sesión " + r.sesion + (r.fecha ? " · " + fechaMini(r.fecha) : "") }), el("b", { class: "ts-titulo", text: r.titulo })])])]));
     });
     app.appendChild(rej2);
   }
@@ -910,7 +910,7 @@
      ===================================================================== */
   function codCat() { return leerS("confi_cat"); }
   function recargarCat() { return cargarCat(codCat()); }
-  function fechaCorta(f) { var d = new Date(String(f).slice(0, 10) + "T12:00:00"); return isNaN(d) ? "" : d.getDate() + " " + ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getMonth()]; }
+  function fechaMini(f) { var d = new Date(String(f).slice(0, 10) + "T12:00:00"); return isNaN(d) ? "" : d.getDate() + " " + ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getMonth()]; }
   function catInicio() {
     cabecera("cat"); limpiar();
     var cab = el("div", { class: "inicio-cab" }, [el("div", null, [el("span", { class: "etiqueta", text: "📋 Departamento del catequista" }), el("h1", { text: "Hola, catequista" })])]);
@@ -939,7 +939,7 @@
         el("a", { class: "ts-principal", href: "#/catequista/sesion/" + s.numero + "/" + (enCurso ? "directo" : "preparar") }, [
           el("span", { class: "ts-num", text: String(s.numero) }),
           el("div", { class: "ts-txt" }, [
-            el("span", { class: "etiqueta", text: "Sesión " + s.numero + (s.fecha ? " · " + fechaCorta(s.fecha) : "") + (esDest ? (enCurso ? " · EN CURSO" : " · ÚLTIMA") : "") }),
+            el("span", { class: "etiqueta", text: "Sesión " + s.numero + (s.fecha ? " · " + fechaMini(s.fecha) : "") + (esDest ? (enCurso ? " · EN CURSO" : " · ÚLTIMA") : "") }),
             el("b", { class: "ts-titulo", text: s.titulo }),
             el("span", { class: "ts-estado", text: estados })])]),
         el("div", { class: "ts-accesos" }, [["preparar", "📖 Preparar"], ["directo", "▶ Directo"], ["revisar", "✅ Revisar"], ["balance", "📊 Balance"]].map(function (p) {
