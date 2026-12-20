@@ -306,3 +306,16 @@ main:has(.rejilla-sesiones){max-width:1100px}
 .arb-cerrar{white-space:nowrap;flex:none}
 .arb-carta:has(.cls-carta-txt){height:auto;min-height:76px;padding:18px 10px 6px}
 .cls-carta-txt{font-size:19px!important;line-height:1.2}
+/* 📅 Calendario de la Navidad (clasificar con estilo calendario, N grupos) */
+.cls-cestas.cls-cal{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.cls-cal .cls-cesta{background:#fff;border:2px solid #d9cfbd;padding:0;overflow:hidden;min-height:74px}
+.cls-cal .cls-cesta .cls-lista{padding:0 7px 7px}
+.cls-cab.cal{background:#14213d;color:#fff;padding:5px 8px;gap:1px}
+.cls-cab.cal b{color:#fff;font-size:13.5px}
+.cal-fecha{font-weight:900;font-size:17px;color:#f2c14e;letter-spacing:.3px}
+.cls-cal .g0 .cls-cab.cal{background:#7a1f2a}.cls-cal .g1 .cls-cab.cal{background:#2f5d3a}.cls-cal .g2 .cls-cab.cal{background:#1f4e8c}.cls-cal .g3 .cls-cab.cal{background:#8a5a16}.cls-cal .g4 .cls-cab.cal{background:#3d6f8f}
+.arb-btns.cls-muchos{flex-wrap:wrap;gap:7px}
+.arb-btns.cls-muchos .arb-btn{flex:1 1 30%;min-height:46px;font-size:14px;padding:4px 6px;line-height:1.15}
+.arb-btn.cls-b2{background:#1f4e8c}.arb-btn.cls-b3{background:#8a5a16}.arb-btn.cls-b4{background:#3d6f8f}
+.cls-muchos .arb-btn.cls-b0{background:#7a1f2a}.cls-muchos .arb-btn.cls-b1{background:#2f5d3a}
+.cls-caja .cls-cal{height:auto;min-height:100%}

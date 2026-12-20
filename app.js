@@ -519,13 +519,15 @@
 
   /* ---------- 🃏 Clasificar tarjetas en dos grupos (p. ej. alegría que dura / alegría que se acaba) ---------- */
   function clsEscribir(puestos, fallos, total) { return "Colocadas (" + puestos.length + "/" + total + "): " + puestos.join(", ") + " | Fallos: " + (fallos.length ? fallos.join(", ") : "ninguno"); }
-  function clsTodas(b) { return b.grupos[0].tarjetas.concat(b.grupos[1].tarjetas); }
-  function clsGrupo(b, t) { return b.grupos[0].tarjetas.indexOf(t) >= 0 ? 0 : 1; }
+  function clsTodas(b) { return b.grupos.reduce(function (a, g) { return a.concat(g.tarjetas); }, []); }
+  function clsGrupo(b, t) { for (var i = 0; i < b.grupos.length; i++) if (b.grupos[i].tarjetas.indexOf(t) >= 0) return i; return 0; }
+  /* Estilo calendario (Sesión 6): cada grupo es un día con fecha grande */
+  function clsCal(b) { return b.estilo === "calendario"; }
   function clsCestas(b, puestos, color) {
-    return el("div", { class: "cls-cestas" }, b.grupos.map(function (g, i) {
+    return el("div", { class: "cls-cestas" + (clsCal(b) ? " cls-cal" : "") }, b.grupos.map(function (g, i) {
       var dentro = g.tarjetas.filter(function (t) { return puestos.indexOf(t) >= 0; });
       return el("div", { class: "cls-cesta g" + i }, [
-        el("div", { class: "cls-cab" }, [el("b", { text: g.icono + " " + g.nombre }), el("small", { text: g.lema || "" })]),
+        (clsCal(b) ? el("div", { class: "cls-cab cal" }, [el("span", { class: "cal-fecha", text: g.fecha }), el("b", { text: g.icono + " " + g.nombre })]) : el("div", { class: "cls-cab" }, [el("b", { text: g.icono + " " + g.nombre }), el("small", { text: g.lema || "" })])),
         el("div", { class: "cls-lista" }, dentro.length ? dentro.map(function (t) {
           var c = color ? color(t) : null;
           return el("span", { class: "cls-chip", style: c ? "border-color:" + c + ";box-shadow:inset 4px 0 0 " + c : null, title: color && color.extra ? color.extra(t) : null, text: t + (color && color.p ? " · " + color.p(t) : "") });
@@ -568,8 +570,8 @@
       if (!mazo.length) { zona.appendChild(el("div", { class: "arb-fin" }, [el("b", { text: "🎉 ¡Hecho! " + (b.final || "") })])); return; }
       var n = mazo[0], falloAqui = false, g = clsGrupo(b, n);
       var botones = b.grupos.map(function (gr, k) { return el("button", { type: "button", class: "arb-btn cls-b" + k, text: gr.icono + " " + gr.corto }); });
-      zona.appendChild(el("div", { class: "arb-carta" }, [el("span", { class: "quedan", text: "quedan " + mazo.length }), el("b", { class: "cls-carta-txt", text: n }), el("small", { text: "¿Qué tipo de alegría es?" })]));
-      zona.appendChild(el("div", { class: "arb-btns" }, botones));
+      zona.appendChild(el("div", { class: "arb-carta" }, [el("span", { class: "quedan", text: "quedan " + mazo.length }), el("b", { class: "cls-carta-txt", text: n }), el("small", { text: b.pregunta || "¿Qué tipo de alegría es?" })]));
+      zona.appendChild(el("div", { class: "arb-btns" + (b.grupos.length > 2 ? " cls-muchos" : "") }, botones));
       botones.forEach(function (bt, k) {
         bt.addEventListener("click", function () {
           if (k === g) {
@@ -578,7 +580,7 @@
           } else {
             if (!falloAqui && fallos.indexOf(n) < 0) { fallos.push(n); guardarC(); }
             falloAqui = true; bt.disabled = true; bt.classList.add("tachado");
-            msg("🤔 <b>Piénsalo otra vez.</b> " + escH(b.grupos[g].pista || "") + " Pulsa la otra opción.", "mal");
+            msg("🤔 <b>Piénsalo otra vez.</b> " + escH(b.grupos[g].pista || "") + (b.grupos.length > 2 ? " Prueba con otra fecha." : " Pulsa la otra opción."), "mal");
           }
         });
       });
