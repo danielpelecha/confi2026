@@ -608,6 +608,7 @@
       var conf = Object.keys(fal).sort(function (a, c) { return fal[c] - fal[a]; }).slice(0, 5);
       sec.innerHTML = "";
       sec.appendChild(el("span", { class: "etiqueta", text: "🃏 " + b.titulo + " · en directo" }));
+      var ori = p ? bloqueOrientacion(s2, p) : null; if (ori) sec.appendChild(ori);
       sec.appendChild(el("div", { class: "arb-kpis", style: "margin:8px 0" }, [
         el("div", null, [el("b", { text: String(rs.length) }), el("small", { text: "lo han empezado" })]),
         el("div", null, [el("b", { text: String(term) }), el("small", { text: "lo han terminado" })]),
